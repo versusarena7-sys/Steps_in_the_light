@@ -657,17 +657,33 @@
     // Navigation placeholders
 
 
-function openBible() {
-    window.location.href = "bible.html";
+function startNewSession() {
+
+    // Clear previous session selections only.
+    // Keep both languages' favourites untouched.
+
+    localStorage.removeItem("dws_selected_verses");
+    localStorage.removeItem("dws_selected_verses_ta");
+
+    // Always begin with Tamil Bible selection.
+
+    window.location.href = "bible-ta.html";
 }
+
+function openBible() {
+    startNewSession();
+}
+
+function openGenerate() {
+    startNewSession();
+}
+
+
 
 function openTamilBible() {
     window.location.href = "bible-ta.html";
 }
 
-function openGenerate() {
-    window.location.href = "generate.html";
-}
 
 function showComingSoon(section) {
     alert(section + " will be available in a future update.");
