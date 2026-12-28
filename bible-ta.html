@@ -1,0 +1,1318 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#203B38">
+<title>தமிழ் வேதாகமம் | Daily Word Studio</title>
+
+<style>
+:root {
+    --primary: #285447;
+    --primary-dark: #203B38;
+    --primary-light: #E8F0EB;
+    --background: #F7F8F5;
+    --text: #26332E;
+    --muted: #829089;
+    --border: #E7EBE7;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    max-width: 650px;
+    min-height: 100vh;
+    margin: auto;
+    padding-bottom: 170px;
+}
+
+.header {
+    background: var(--primary-dark);
+    color: white;
+    padding: 20px;
+    border-radius: 0 0 24px 24px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 10px;
+}
+
+.back-button {
+    background: rgba(255,255,255,.12);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    font-size: 20px;
+}
+
+.header h1 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.header p {
+    color: #C0D0C7;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+main {
+    padding: 20px 16px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 11px;
+}
+
+.testament-tabs {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.testament-tab {
+    flex: 1;
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.testament-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.selector-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.book-select {
+    width: 100%;
+    padding: 13px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.chapter-section {
+    margin-bottom: 22px;
+}
+
+.chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+}
+
+.chapter-button {
+    aspect-ratio: 1;
+    border-radius: 11px;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chapter-button.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.search-box span {
+    font-size: 18px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+}
+
+.verse-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.verse-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.verse-heading span {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.verse-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.verse-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    transition: .15s;
+}
+
+.verse-card.selected {
+    border: 1.5px solid var(--primary);
+    background: #F0F6F1;
+}
+
+.verse-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.verse-number {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 5px 9px;
+    border-radius: 7px;
+}
+
+.verse-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.icon-button {
+    background: transparent;
+    border: none;
+    font-size: 19px;
+    padding: 2px;
+    color: var(--muted);
+}
+
+.icon-button.favourite {
+    color: #C28A42;
+}
+
+.verse-text {
+    font-size: 15px;
+    line-height: 1.85;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    background: white;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.selection-panel {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 15px 18px calc(15px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 20px rgba(0,0,0,.05);
+    z-index: 20;
+}
+
+.selection-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.selection-top strong {
+    font-size: 13px;
+}
+
+.selection-count {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.selection-preview {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-height: 38px;
+    overflow: auto;
+    margin-bottom: 12px;
+}
+
+.selection-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.clear-button {
+    padding: 13px 17px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 11px;
+    font-size: 12px;
+}
+
+.continue-button {
+    flex: 1;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.continue-button:disabled {
+    background: #AAB7AF;
+    cursor: not-allowed;
+}
+
+@media (min-width: 601px) {
+    .app {
+        padding-top: 25px;
+    }
+
+    .header {
+        border-radius: 24px;
+    }
+
+    .chapter-grid {
+        grid-template-columns: repeat(8, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="header">
+        <div class="header-top">
+
+            <button class="back-button" onclick="goHome()">
+                ←
+            </button>
+
+            <div>
+                <h1>தமிழ் வேதாகமம்</h1>
+                <p>இன்றைய செய்திக்கான வேத வசனங்களைத் தேர்ந்தெடுக்கவும்</p>
+            </div>
+
+        </div>
+    </header>
+
+    <main>
+
+        <div class="section-title">ஏற்பாட்டைத் தேர்ந்தெடுக்கவும்</div>
+
+        <div class="testament-tabs">
+
+            <button class="testament-tab active"
+                id="oldTestament"
+                onclick="setTestament('old')">
+                பழைய ஏற்பாடு
+            </button>
+
+            <button class="testament-tab"
+                id="newTestament"
+                onclick="setTestament('new')">
+                புதிய ஏற்பாடு
+            </button>
+
+        </div>
+
+        <div class="selector-card">
+
+            <label class="field-label">
+                வேதாகம புத்தகம்
+            </label>
+
+            <select class="book-select"
+                id="bookSelect"
+                onchange="selectBook(this.value)">
+            </select>
+
+        </div>
+
+        <section class="chapter-section">
+
+            <div class="section-title">
+                அதிகாரத்தைத் தேர்ந்தெடுக்கவும்
+            </div>
+
+            <div class="chapter-grid" id="chapterGrid"></div>
+
+        </section>
+
+        <div class="search-box">
+            <span>⌕</span>
+
+            <input
+                type="search"
+                id="verseSearch"
+                placeholder="இந்த அதிகாரத்தில் வசனங்களைத் தேடுங்கள்..."
+                oninput="renderVerses()">
+        </div>
+
+        <section>
+
+            <div class="verse-heading">
+
+                <h2 id="chapterTitle">ஆதியாகமம் - 1</h2>
+
+                <span id="verseCount"></span>
+
+            </div>
+
+            <div class="verse-list" id="verseList"></div>
+
+        </section>
+
+    </main>
+
+    <div class="selection-panel">
+
+        <div class="selection-top">
+
+            <strong>தேர்ந்தெடுக்கப்பட்ட வசனங்கள்</strong>
+
+            <span class="selection-count" id="selectionCount">
+                0 தேர்வு
+            </span>
+
+        </div>
+
+        <div class="selection-preview" id="selectionPreview">
+            உங்கள் செய்தியை உருவாக்க வசனங்களைத் தேர்ந்தெடுக்கவும்.
+        </div>
+
+        <div class="selection-buttons">
+
+            <button class="clear-button" onclick="clearSelection()">
+                நீக்கவும்
+            </button>
+
+            <button
+                class="continue-button"
+                id="continueButton"
+                onclick="continueToVoice()"
+                disabled>
+                தொடரவும் →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// =========================================
+// 1. APPLICATION STATE
+// =========================================
+
+let bibleBooks = [];
+
+let testament = "old";
+let currentBookIndex = 0;
+let currentChapter = 1;
+
+let selectedVerses = [];
+let favourites = [];
+
+
+// =========================================
+// 2. LOCAL STORAGE
+// =========================================
+
+const SELECTED_KEY = "dws_selected_verses_ta";
+const FAVOURITES_KEY = "dws_favourites_ta";
+
+
+function loadStorage() {
+
+    try {
+
+        selectedVerses = JSON.parse(
+            localStorage.getItem(SELECTED_KEY) || "[]"
+        );
+
+        favourites = JSON.parse(
+            localStorage.getItem(FAVOURITES_KEY) || "[]"
+        );
+
+        if (!Array.isArray(selectedVerses)) {
+            selectedVerses = [];
+        }
+
+        if (!Array.isArray(favourites)) {
+            favourites = [];
+        }
+
+    } catch (error) {
+
+        selectedVerses = [];
+        favourites = [];
+
+    }
+
+}
+
+
+function saveStorage() {
+
+    localStorage.setItem(
+        SELECTED_KEY,
+        JSON.stringify(selectedVerses)
+    );
+
+    localStorage.setItem(
+        FAVOURITES_KEY,
+        JSON.stringify(favourites)
+    );
+
+}
+
+
+// =========================================
+// 3. JSON STRUCTURE DETECTION
+// =========================================
+
+// Finds the actual book array without assuming
+// a particular property name for book names.
+
+function findBookArray(data) {
+
+    if (Array.isArray(data)) {
+        return data;
+    }
+
+    if (!data || typeof data !== "object") {
+        return null;
+    }
+
+    for (const value of Object.values(data)) {
+
+        if (
+            Array.isArray(value) &&
+            value.length > 0 &&
+            typeof value[0] === "object"
+        ) {
+
+            return value;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Finds the chapter array by looking for
+// objects containing an array of verse objects.
+
+function findChapterArray(bookData) {
+
+    if (!bookData || typeof bookData !== "object") {
+        return null;
+    }
+
+    for (const value of Object.values(bookData)) {
+
+        if (!Array.isArray(value) || !value.length) {
+            continue;
+        }
+
+        const firstChapter = value[0];
+
+        if (
+            firstChapter &&
+            typeof firstChapter === "object" &&
+            !Array.isArray(firstChapter)
+        ) {
+
+            const verseArray = Object.values(firstChapter).find(
+                item =>
+                    Array.isArray(item) &&
+                    (
+                        item.length === 0 ||
+                        (
+                            typeof item[0] === "object" &&
+                            item[0] !== null &&
+                            (
+                                "Verse" in item[0] ||
+                                "Verseid" in item[0]
+                            )
+                        )
+                    )
+            );
+
+            if (verseArray) {
+                return value;
+            }
+
+        }
+
+    }
+
+    return null;
+
+}
+
+
+// Finds the Tamil book name from its actual
+// string property, without assuming its key.
+
+function getBookName(bookData) {
+
+    if (!bookData || typeof bookData !== "object") {
+        return "";
+    }
+
+    // A book may also be represented by its name
+    // as the key of an object.
+
+    const chapterArray = findChapterArray(bookData);
+
+    for (const [key, value] of Object.entries(bookData)) {
+
+        if (
+            typeof value === "string" &&
+            value.trim() !== ""
+        ) {
+            return value.trim();
+        }
+
+    }
+
+    // Fallback for a name-keyed book structure.
+
+    if (chapterArray) {
+
+        const nameKey = Object.keys(bookData).find(
+            key => bookData[key] === chapterArray
+        );
+
+        if (
+            nameKey &&
+            !["Chapter", "Chapters", "Book"].includes(nameKey)
+        ) {
+            return nameKey;
+        }
+
+    }
+
+    return "";
+
+}
+
+
+// =========================================
+// 4. NORMALISE BIBLE DATA
+// =========================================
+
+function normaliseBibleData(data) {
+
+    const rawBooks = findBookArray(data);
+
+    if (!rawBooks || !rawBooks.length) {
+        throw new Error("Book array not found in JSON.");
+    }
+
+    const result = [];
+
+    rawBooks.forEach((bookData, index) => {
+
+        const name = getBookName(bookData);
+        const chapters = findChapterArray(bookData);
+
+        if (!name || !chapters) {
+
+            throw new Error(
+                "Unable to identify book name or chapters at book index " +
+                index
+            );
+
+        }
+
+        const normalisedChapters = chapters.map(
+            (chapterData, chapterIndex) => {
+
+                const verseArray = Object.values(chapterData).find(
+                    value => Array.isArray(value)
+                );
+
+                if (!verseArray) {
+                    throw new Error(
+                        "Verse array not found in " + name +
+                        ", chapter " + (chapterIndex + 1)
+                    );
+                }
+
+                return verseArray.map(verseData => {
+
+                    if (
+                        !verseData ||
+                        typeof verseData !== "object" ||
+                        !("Verse" in verseData) ||
+                        !("Verseid" in verseData)
+                    ) {
+
+                        throw new Error(
+                            "Invalid verse structure in " + name
+                        );
+
+                    }
+
+                    return {
+                        verseId: String(verseData.Verseid),
+                        text: String(verseData.Verse)
+                    };
+
+                });
+
+            }
+        );
+
+        result.push({
+
+            name: name,
+
+            index: index,
+
+            chapters: normalisedChapters
+
+        });
+
+    });
+
+    return result;
+
+}
+
+
+// =========================================
+// 5. LOAD BIBLE JSON
+// =========================================
+
+async function initialiseBible() {
+
+    const list = document.getElementById("verseList");
+
+    list.innerHTML = `
+        <div class="empty-message">
+            வேதாகமத் தரவு ஏற்றப்படுகிறது...
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch("data/bible_ta.json");
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP error: " + response.status
+            );
+
+        }
+
+        const data = await response.json();
+
+        bibleBooks = normaliseBibleData(data);
+
+        if (bibleBooks.length !== 66) {
+
+            console.warn(
+                "Expected 66 books. Found:",
+                bibleBooks.length
+            );
+
+        }
+
+        loadStorage();
+
+        renderBooks();
+
+    } catch (error) {
+
+        console.error("Tamil Bible loading error:", error);
+
+        list.innerHTML = `
+            <div class="empty-message">
+                வேதாகமத் தரவை ஏற்ற முடியவில்லை.<br><br>
+                data/bible_ta.json கோப்பைச் சரிபார்க்கவும்.<br><br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+
+        document.getElementById("bookSelect").innerHTML =
+            `<option>தரவு கிடைக்கவில்லை</option>`;
+
+        document.getElementById("chapterGrid").innerHTML = "";
+
+    }
+
+}
+
+
+// =========================================
+// 6. HTML ESCAPING
+// =========================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => {
+
+        const replacements = {
+
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+
+        };
+
+        return replacements[char];
+
+    });
+
+}
+
+
+// =========================================
+// 7. TESTAMENT
+// =========================================
+
+function getBookTestament(index) {
+
+    return index < 39 ? "old" : "new";
+
+}
+
+
+function setTestament(value) {
+
+    testament = value;
+
+    document.getElementById("oldTestament")
+        .classList.toggle("active", value === "old");
+
+    document.getElementById("newTestament")
+        .classList.toggle("active", value === "new");
+
+    renderBooks();
+
+}
+
+
+// =========================================
+// 8. BOOK SELECTION
+// =========================================
+
+function renderBooks() {
+
+    const select = document.getElementById("bookSelect");
+
+    select.innerHTML = "";
+
+    const filteredBooks = bibleBooks.filter(book =>
+        getBookTestament(book.index) === testament
+    );
+
+    filteredBooks.forEach(book => {
+
+        const option = document.createElement("option");
+
+        option.value = book.index;
+        option.textContent = book.name;
+
+        select.appendChild(option);
+
+    });
+
+    if (filteredBooks.length) {
+
+        selectBook(filteredBooks[0].index);
+
+    }
+
+}
+
+
+function selectBook(index) {
+
+    currentBookIndex = Number(index);
+
+    const book = bibleBooks[currentBookIndex];
+
+    if (!book) return;
+
+    currentChapter = 1;
+
+    document.getElementById("verseSearch").value = "";
+
+    renderChapters();
+
+}
+
+
+// =========================================
+// 9. CHAPTER SELECTION
+// =========================================
+
+function renderChapters() {
+
+    const grid = document.getElementById("chapterGrid");
+
+    grid.innerHTML = "";
+
+    const book = bibleBooks[currentBookIndex];
+
+    if (!book) return;
+
+    book.chapters.forEach((chapter, index) => {
+
+        const number = index + 1;
+
+        const button = document.createElement("button");
+
+        button.className = "chapter-button";
+
+        button.textContent = number;
+
+        button.onclick = () => selectChapter(number);
+
+        if (number === currentChapter) {
+            button.classList.add("active");
+        }
+
+        grid.appendChild(button);
+
+    });
+
+    renderVerses();
+
+}
+
+
+function selectChapter(number) {
+
+    currentChapter = number;
+
+    document.getElementById("verseSearch").value = "";
+
+    renderChapters();
+
+}
+
+
+// =========================================
+// 10. UNIQUE INTERNAL VERSE ID
+// =========================================
+
+function getVerseId(bookIndex, chapter, verse) {
+
+    return `ta-${bookIndex}-${chapter}-${verse}`;
+
+}
+
+
+// =========================================
+// 11. VERSE DISPLAY
+// =========================================
+
+function renderVerses() {
+
+    const book = bibleBooks[currentBookIndex];
+
+    if (!book) return;
+
+    const list = document.getElementById("verseList");
+
+    const search = document.getElementById("verseSearch")
+        .value.trim().toLocaleLowerCase();
+
+    const verses = book.chapters[currentChapter - 1] || [];
+
+    document.getElementById("chapterTitle").textContent =
+        `${book.name} - ${currentChapter}`;
+
+    document.getElementById("verseCount").textContent =
+        `${verses.length} வசனங்கள்`;
+
+    list.innerHTML = "";
+
+    let visibleCount = 0;
+
+    verses.forEach((verseData, index) => {
+
+        const verseNumber = index + 1;
+
+        const text = verseData.text;
+
+        if (
+            search &&
+            !text.toLocaleLowerCase().includes(search)
+        ) {
+            return;
+        }
+
+        visibleCount++;
+
+        const id = getVerseId(
+            currentBookIndex,
+            currentChapter,
+            verseNumber
+        );
+
+        const selected = selectedVerses.some(
+            item => item.id === id
+        );
+
+        const favourite = favourites.includes(id);
+
+        const reference =
+            `${book.name} ${currentChapter}:${verseNumber}`;
+
+        const card = document.createElement("div");
+
+        card.className =
+            "verse-card" + (selected ? " selected" : "");
+
+        const top = document.createElement("div");
+
+        top.className = "verse-top";
+
+        const number = document.createElement("span");
+
+        number.className = "verse-number";
+
+        number.textContent = reference;
+
+        const actions = document.createElement("div");
+
+        actions.className = "verse-actions";
+
+        const favouriteButton = document.createElement("button");
+
+        favouriteButton.className =
+            "icon-button" + (favourite ? " favourite" : "");
+
+        favouriteButton.textContent = favourite ? "★" : "☆";
+
+        favouriteButton.setAttribute(
+            "aria-label",
+            "பிடித்த வசனம்"
+        );
+
+        favouriteButton.onclick = () => toggleFavourite(id);
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+
+        checkbox.checked = selected;
+
+        checkbox.setAttribute(
+            "aria-label",
+            reference + " தேர்வு"
+        );
+
+        checkbox.onchange = () =>
+            toggleVerse(id, verseNumber, checkbox.checked);
+
+        actions.appendChild(favouriteButton);
+
+        actions.appendChild(checkbox);
+
+        top.appendChild(number);
+
+        top.appendChild(actions);
+
+        const verseText = document.createElement("p");
+
+        verseText.className = "verse-text";
+
+        verseText.textContent = text;
+
+        card.appendChild(top);
+
+        card.appendChild(verseText);
+
+        list.appendChild(card);
+
+    });
+
+    if (!visibleCount) {
+
+        list.innerHTML = `
+            <div class="empty-message">
+                பொருந்தும் வசனங்கள் எதுவும் கிடைக்கவில்லை.
+            </div>
+        `;
+
+    }
+
+    updateSelectionPanel();
+
+}
+
+
+// =========================================
+// 12. SELECT / UNSELECT VERSES
+// =========================================
+
+function toggleVerse(id, verseNumber, checked) {
+
+    const book = bibleBooks[currentBookIndex];
+
+    const verseData =
+        book.chapters[currentChapter - 1][verseNumber - 1];
+
+    if (checked) {
+
+        if (!selectedVerses.some(item => item.id === id)) {
+
+            selectedVerses.push({
+
+                id: id,
+
+                verseId: verseData.verseId,
+
+                language: "ta",
+
+                book: book.name,
+
+                bookIndex: currentBookIndex,
+
+                chapter: currentChapter,
+
+                verse: verseNumber,
+
+                reference:
+                    `${book.name} ${currentChapter}:${verseNumber}`,
+
+                text: verseData.text
+
+            });
+
+        }
+
+    } else {
+
+        selectedVerses = selectedVerses.filter(
+            item => item.id !== id
+        );
+
+    }
+
+    saveStorage();
+
+    renderVerses();
+
+}
+
+
+// =========================================
+// 13. CLEAR SELECTION
+// =========================================
+
+function clearSelection() {
+
+    if (!selectedVerses.length) return;
+
+    if (!confirm("தேர்ந்தெடுக்கப்பட்ட அனைத்து வசனங்களையும் நீக்கவா?")) {
+        return;
+    }
+
+    selectedVerses = [];
+
+    saveStorage();
+
+    renderVerses();
+
+}
+
+
+// =========================================
+// 14. FAVOURITES
+// =========================================
+
+function toggleFavourite(id) {
+
+    if (favourites.includes(id)) {
+
+        favourites = favourites.filter(
+            item => item !== id
+        );
+
+    } else {
+
+        favourites.push(id);
+
+    }
+
+    saveStorage();
+
+    renderVerses();
+
+}
+
+
+// =========================================
+// 15. SELECTION SUMMARY
+// =========================================
+
+function updateSelectionPanel() {
+
+    const count = selectedVerses.length;
+
+    document.getElementById("selectionCount").textContent =
+        `${count} தேர்வு`;
+
+    const preview = document.getElementById("selectionPreview");
+
+    if (!count) {
+
+        preview.textContent =
+            "உங்கள் செய்தியை உருவாக்க வசனங்களைத் தேர்ந்தெடுக்கவும்.";
+
+    } else {
+
+        preview.textContent = selectedVerses
+            .map(item => item.reference)
+            .join(" • ");
+
+    }
+
+    document.getElementById("continueButton").disabled =
+        count === 0;
+
+}
+
+
+// =========================================
+// 16. CONTINUE TO GENERATOR
+// =========================================
+
+function continueToVoice() {
+
+    if (!selectedVerses.length) return;
+
+    // Save Tamil selections independently.
+    // English selections remain untouched.
+
+    saveStorage();
+
+    window.location.href = "generate.html";
+
+}
+
+
+// =========================================
+// 17. NAVIGATION
+// =========================================
+
+function goHome() {
+
+    window.location.href = "index.html";
+
+}
+
+
+// =========================================
+// 18. START APPLICATION
+// =========================================
+
+initialiseBible();
+
+</script>
+
+</body>
+</html>
