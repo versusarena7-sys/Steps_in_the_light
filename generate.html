@@ -566,7 +566,10 @@ const VIDEO_LIBRARY = {
  ]
 };
 
-let verses=[];
+let verses = [];
+let tamilVerses = [];
+let englishVerses = [];
+ 
 let templateSettings=null;
 let audioFile=null;
 
@@ -640,13 +643,32 @@ function getVerseText(v){
    LOAD BIBLE AND TEMPLATE DATA
 ========================================= */
 
-function loadVerses(){
- try{
-  const parsed=JSON.parse(localStorage.getItem("dws_selected_verses")||"[]");
-  verses=Array.isArray(parsed)?parsed:[];
- }catch(e){
-  verses=[];
- }
+function loadVerses() {
+
+    try {
+        const tamilData = JSON.parse(
+            localStorage.getItem("dws_selected_verses_ta") || "[]"
+        );
+
+        tamilVerses = Array.isArray(tamilData) ? tamilData : [];
+
+    } catch (e) {
+        tamilVerses = [];
+    }
+
+    try {
+        const englishData = JSON.parse(
+            localStorage.getItem("dws_selected_verses") || "[]"
+        );
+
+        englishVerses = Array.isArray(englishData) ? englishData : [];
+
+    } catch (e) {
+        englishVerses = [];
+    }
+
+    // Keep the combined list for existing generator checks.
+    verses = [...tamilVerses, ...englishVerses];
 }
 
 function loadTemplate(){
@@ -1318,15 +1340,16 @@ function drawFittedVideo(videoEl,fit){
  ctx.drawImage(videoEl,(w-dw)/2,(h-dh)/2,dw,dh);
 }
 
-function getCurrentVerseIndex(elapsed,duration){
- if(!verses.length)return 0;
+function getCurrentVerseIndex(verseList, elapsed, duration) {
 
- const slice=duration/verses.length;
+    if (!verseList.length) return 0;
 
- return Math.min(
-  verses.length-1,
-  Math.floor(Math.max(0,elapsed)/Math.max(.001,slice))
- );
+    const slice = duration / verseList.length;
+
+    return Math.min(
+        verseList.length - 1,
+        Math.floor(Math.max(0, elapsed) / Math.max(0.001, slice))
+    );
 }
 
 function wrapText(text,maxWidth,font){
@@ -1497,14 +1520,75 @@ function drawLogo(){
 
 
 function drawMainOverlay(elapsed, duration) {
+
     if (!verses.length) return;
 
-    const verseDuration = duration / verses.length;
-    const index = getCurrentVerseIndex(elapsed, duration);
-    const verse = verses[index] || verses[0];
+    let activeVerses = [];
+    let sectionElapsed = 0;
+    let sectionDuration = duration;
 
-    // Time elapsed within the CURRENT verse, not the entire audio.
-    const verseElapsed = Math.max(0, elapsed - index * verseDuration);
+    const hasTamil = tamilVerses.length > 0;
+    const hasEnglish = englishVerses.length > 0;
+
+    // BOTH LANGUAGES: divide audio equally.
+    if (hasTamil && hasEnglish) {
+
+        const halfDuration = duration / 2;
+
+        // First half: Tamil
+        if (elapsed < halfDuration) {
+
+            activeVerses = tamilVerses;
+            sectionElapsed = elapsed;
+            sectionDuration = halfDuration;
+
+        }
+
+        // Second half: English
+        else {
+
+            activeVerses = englishVerses;
+            sectionElapsed = elapsed - halfDuration;
+            sectionDuration = halfDuration;
+
+        }
+
+    }
+
+    // Only Tamil selected: use the full duration.
+    else if (hasTamil) {
+
+        activeVerses = tamilVerses;
+        sectionElapsed = elapsed;
+
+    }
+
+    // Only English selected: use the full duration.
+    else if (hasEnglish) {
+
+        activeVerses = englishVerses;
+        sectionElapsed = elapsed;
+
+    }
+
+    if (!activeVerses.length) return;
+
+    // Calculate the current verse within the active language.
+    const verseDuration = sectionDuration / activeVerses.length;
+
+    const index = getCurrentVerseIndex(
+        activeVerses,
+        sectionElapsed,
+        sectionDuration
+    );
+
+    const verse = activeVerses[index] || activeVerses[0];
+
+    // Time elapsed within the current verse.
+    const verseElapsed = Math.max(
+        0,
+        sectionElapsed - index * verseDuration
+    );
 
     const text = getVerseText(verse);
     const ref = getVerseReference(verse);
@@ -1546,6 +1630,7 @@ function drawMainOverlay(elapsed, duration) {
     }
 
     const align = $("textAlign").value;
+
     const x = align === "left" ? padding :
               align === "right" ? w - padding :
               w / 2;
@@ -1565,7 +1650,9 @@ function drawMainOverlay(elapsed, duration) {
 
     // Keep the verse reference visible throughout the animation.
     if (ref) {
+
         ctx.save();
+
         ctx.globalAlpha = 1;
         ctx.font = `700 ${refSize}px Arial`;
         ctx.fillStyle = $("referenceColor").value;
@@ -1579,10 +1666,14 @@ function drawMainOverlay(elapsed, duration) {
             : "transparent";
 
         ctx.shadowBlur = 8;
+
         ctx.fillText(ref, x, refY, maxWidth);
+
         ctx.restore();
     }
 }
+
+ 
 function drawTransitionOverlay(elapsed,duration){
  if(!$("useTransitions").checked)return;
 
