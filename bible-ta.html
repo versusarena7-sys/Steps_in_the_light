@@ -763,7 +763,7 @@ main {
                 onclick="continueToGenerator()"
                 disabled>
 
-                தொடரவும் →
+                English Bible-க்குத் தொடரவும் →
 
             </button>
 
@@ -1890,15 +1890,11 @@ function continueToGenerator() {
 
     if (selectedVerses.length === 0) return;
 
-
-    // Save Tamil selections only.
-
+    // Save Tamil selections.
     saveStorage();
 
-
-    // English selections remain untouched.
-
-    window.location.href = "generate.html";
+    // Proceed to English Bible Explorer.
+    window.location.href = "bible.html";
 
 }
 
