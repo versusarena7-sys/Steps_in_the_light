@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#203B38">
+
+    <title>Daily Word Studio</title>
+
+    <style>
+        :root {
+            --primary: #285447;
+            --primary-dark: #203B38;
+            --primary-light: #E8F0EB;
+            --accent: #D6B77A;
+            --background: #F7F8F5;
+            --surface: #FFFFFF;
+            --text: #26332E;
+            --muted: #829089;
+            --border: #E7EBE7;
+            --radius: 18px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border: none;
+        }
+
+        .app {
+            max-width: 600px;
+            min-height: 100vh;
+            margin: auto;
+            padding-bottom: 90px;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 22px 22px 30px;
+            border-radius: 0 0 26px 26px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.12);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -.3px;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #C0D0C7;
+            margin-top: 3px;
+        }
+
+        .date {
+            font-size: 12px;
+            color: #C0D0C7;
+        }
+
+        .welcome {
+            font-size: 13px;
+            color: #C0D0C7;
+            margin-bottom: 9px;
+        }
+
+        .header h1 {
+            font-family: Georgia, serif;
+            font-size: 30px;
+            line-height: 1.2;
+            font-weight: 500;
+            max-width: 350px;
+            margin-bottom: 12px;
+        }
+
+        .header-description {
+            color: #D1DDD6;
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 340px;
+        }
+
+        /* MAIN */
+
+        main {
+            padding: 22px 18px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-link {
+            color: var(--primary);
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* DAILY CARD */
+
+        .daily-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .daily-banner {
+            min-height: 145px;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(24,52,44,.88),
+                    rgba(24,52,44,.30)
+                ),
+                url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900")
+                center / cover;
+            padding: 22px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .daily-label {
+            color: #E7D5A9;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .daily-banner h3 {
+            font-family: Georgia, serif;
+            font-size: 23px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .daily-banner p {
+            color: #E2E9E3;
+            font-size: 12px;
+        }
+
+        .daily-content {
+            padding: 17px;
+        }
+
+        .daily-content p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .primary-button {
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+        }
+
+        .primary-button:active {
+            transform: scale(.98);
+        }
+
+        /* QUICK ACTIONS */
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .action-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 17px 15px;
+            text-align: left;
+            transition: .2s;
+        }
+
+        .action-card:active {
+            transform: scale(.97);
+        }
+
+        .action-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--primary-light);
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .action-card h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* RECENT ACTIVITY */
+
+        .activity-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .activity-icon {
+            width: 45px;
+            height: 45px;
+            background: #F2F0E7;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .activity-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-info h3 {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .activity-info p {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 25px 10px;
+            background: white;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        /* BOTTOM NAVIGATION */
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255,255,255,.97);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 11px 5px calc(11px + env(safe-area-inset-bottom));
+            z-index: 10;
+        }
+
+        .nav-item {
+            background: transparent;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            min-width: 55px;
+        }
+
+        .nav-item span:first-child {
+            font-size: 20px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* DESKTOP */
+
+        @media (min-width: 601px) {
+            .app {
+                padding-top: 25px;
+            }
+
+            .header {
+                border-radius: 26px;
+            }
+
+            .bottom-nav {
+                border-radius: 18px 18px 0 0;
+            }
+        }
+
+        /* ACCESSIBILITY */
+
+        button:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="topbar">
+
+            <div class="brand">
+
+                <div class="brand-icon">✝</div>
+
+                <div>
+                    <div class="brand-name">
+                        Daily Word Studio
+                    </div>
+
+                    <div class="brand-subtitle">
+                        Daily Biblical Encouragement
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="date" id="currentDate"></div>
+
+        </div>
+
+        <div class="welcome">
+            WELCOME TO YOUR CREATIVE SPACE
+        </div>
+
+        <h1>
+            Share God's Word,<br>
+            one day at a time.
+        </h1>
+
+        <p class="header-description">
+            Create beautiful Bible-inspired videos
+            and share His promises with the world.
+        </p>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main>
+
+        <!-- DAILY CREATION -->
+
+        <section class="daily-card">
+
+            <div class="daily-banner">
+
+                <div class="daily-label">
+                    YOUR DAILY MESSAGE
+                </div>
+
+                <h3>
+                    A new day, a new blessing.
+                </h3>
+
+                <p>
+                    Let God's Word inspire someone today.
+                </p>
+
+            </div>
+
+            <div class="daily-content">
+
+                <p>
+                    Start by choosing a Bible verse.
+                    Add your voice and select a beautiful
+                    background to create today's video.
+                </p>
+
+                <button
+                    class="primary-button"
+                    onclick="openBible()">
+
+                    + Create Today's Message
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <h2>Your Workspace</h2>
+
+            </div>
+
+            
+<div class="actions-grid">
+
+    <button
+        class="action-card"
+        onclick="openBible()">
+
+        <div class="action-icon">📖</div>
+
+        <h3>Bible Explorer</h3>
+
+        <p>
+            Browse books, chapters
+            and select verses.
+        </p>
+
+    </button>
+
+    <button
+        class="action-card"
+        onclick="openGenerate()">
+
+        <div class="action-icon">🎬</div>
+
+        <h3>Generate Studio</h3>
+
+        <p>
+            Add narration, background videos
+            and create your final video.
+        </p>
+
+    </button>
+
+    <button
+        class="action-card"
+        onclick="showComingSoon('My Videos')">
+
+        <div class="action-icon">🎞️</div>
+
+        <h3>My Videos</h3>
+
+        <p>
+            View your previously
+            created videos.
+        </p>
+
+    </button>
+
+    <button
+        class="action-card"
+        onclick="showComingSoon('Settings')">
+
+        <div class="action-icon">⚙️</div>
+
+        <h3>Settings</h3>
+
+        <p>
+            Manage your studio preferences.
+        </p>
+
+    </button>
+
+</div>
+
+
+        </section>
+
+
+        <!-- RECENT ACTIVITY -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <h2>Recent Activity</h2>
+
+                <button
+                    class="section-link"
+                    onclick="showComingSoon('History')">
+
+                    View all
+
+                </button>
+
+            </div>
+
+            <div class="empty-state">
+
+                <div style="font-size:26px;margin-bottom:10px;">
+                    📚
+                </div>
+
+                No videos created yet.
+
+                <br>
+
+                Your creations will appear here.
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <button class="nav-item active"
+            onclick="setActive(this)">
+
+            <span>⌂</span>
+            <span>Home</span>
+
+        </button>
+
+        <button class="nav-item"
+            onclick="openBible()">
+
+            <span>📖</span>
+            <span>Bible</span>
+
+        </button>
+
+        <button class="nav-item"
+            onclick="showComingSoon('Favourites')">
+
+            <span>♡</span>
+            <span>Saved</span>
+
+        </button>
+
+        <button class="nav-item"
+            onclick="showComingSoon('Settings')">
+
+            <span>⚙</span>
+            <span>Settings</span>
+
+        </button>
+
+    </nav>
+
+</div>
+
+
+<script>
+
+    // Display current date
+
+    const dateElement = document.getElementById("currentDate");
+
+    dateElement.textContent = new Date().toLocaleDateString(
+        "en-US",
+        {
+            weekday: "short",
+            month: "short",
+            day: "numeric"
+        }
+    );
+
+
+    // Navigation placeholders
+
+
+function openBible() {
+    window.location.href = "bible.html";
+}
+
+function openGenerate() {
+    window.location.href = "generate.html";
+}
+
+function showComingSoon(section) {
+    alert(section + " will be available in a future update.");
+}
+
+function setActive(element) {
+    document.querySelectorAll(".nav-item")
+        .forEach(item => item.classList.remove("active"));
+
+    element.classList.add("active");
+}
+
+</script>
+
+</body>
+</html>

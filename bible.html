@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#203B38">
+    <title>Bible Explorer | Daily Word Studio</title>
+
+    <!-- CSS will be added in Part 2 -->
+
+<style>
+:root {
+    --primary: #285447;
+    --primary-dark: #203B38;
+    --primary-light: #E8F0EB;
+    --background: #F7F8F5;
+    --text: #26332E;
+    --muted: #829089;
+    --border: #E7EBE7;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    max-width: 650px;
+    min-height: 100vh;
+    margin: auto;
+    padding-bottom: 170px;
+}
+
+.header {
+    background: var(--primary-dark);
+    color: white;
+    padding: 20px;
+    border-radius: 0 0 24px 24px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 10px;
+}
+
+.back-button {
+    background: rgba(255,255,255,.12);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.header h1 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.header p {
+    color: #C0D0C7;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+main {
+    padding: 20px 16px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 11px;
+}
+
+.testament-tabs {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.testament-tab {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.testament-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.selector-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.book-select {
+    width: 100%;
+    padding: 13px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.chapter-section {
+    margin-bottom: 22px;
+}
+
+.chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+}
+
+.chapter-button {
+    aspect-ratio: 1;
+    border-radius: 11px;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chapter-button.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.search-box span {
+    font-size: 18px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+}
+
+.verse-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.verse-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.verse-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.verse-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.verse-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    transition: .15s;
+}
+
+.verse-card.selected {
+    border: 1.5px solid var(--primary);
+    background: #F0F6F1;
+}
+
+.verse-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.verse-number {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 5px 9px;
+    border-radius: 7px;
+}
+
+.verse-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.icon-button {
+    background: transparent;
+    font-size: 18px;
+    padding: 2px;
+    color: var(--muted);
+}
+
+.icon-button.favourite {
+    color: #C28A42;
+}
+
+.verse-text {
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    background: white;
+    border-radius: 14px;
+    font-size: 13px;
+}
+
+.selection-panel {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 15px 18px calc(15px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 20px rgba(0,0,0,.05);
+    z-index: 20;
+}
+
+.selection-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.selection-top strong {
+    font-size: 13px;
+}
+
+.selection-count {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.selection-preview {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-height: 38px;
+    overflow: auto;
+    margin-bottom: 12px;
+}
+
+.selection-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.clear-button {
+    padding: 13px 17px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 11px;
+    font-size: 12px;
+}
+
+.continue-button {
+    flex: 1;
+    background: var(--primary);
+    color: white;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.continue-button:disabled {
+    background: #AAB7AF;
+    cursor: not-allowed;
+}
+
+@media (min-width: 601px) {
+    .app {
+        padding-top: 25px;
+    }
+
+    .header {
+        border-radius: 24px;
+    }
+
+    .chapter-grid {
+        grid-template-columns: repeat(8, 1fr);
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="header">
+        <div class="header-top">
+            <button class="back-button" onclick="goHome()">←</button>
+
+            <div>
+                <h1>Bible Explorer</h1>
+                <p>Find the perfect verse for today's message</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="section-title">Choose Testament</div>
+
+        <div class="testament-tabs">
+            <button class="testament-tab active"
+                id="oldTestament"
+                onclick="setTestament('old')">
+                Old Testament
+            </button>
+
+            <button class="testament-tab"
+                id="newTestament"
+                onclick="setTestament('new')">
+                New Testament
+            </button>
+        </div>
+
+        <div class="selector-card">
+            <label class="field-label">SELECT BIBLE BOOK</label>
+            <select class="book-select"
+                id="bookSelect"
+                onchange="selectBook(this.value)">
+            </select>
+        </div>
+
+        <section class="chapter-section">
+            <div class="section-title">Select Chapter</div>
+            <div class="chapter-grid" id="chapterGrid"></div>
+        </section>
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input
+                type="search"
+                id="verseSearch"
+                placeholder="Search verses in selected chapter..."
+                oninput="renderVerses()">
+        </div>
+
+        <section>
+            <div class="verse-heading">
+                <h2 id="chapterTitle">Genesis - Chapter 1</h2>
+                <span id="verseCount"></span>
+            </div>
+
+            <div class="verse-list" id="verseList"></div>
+        </section>
+
+    </main>
+
+    <div class="selection-panel">
+
+        <div class="selection-top">
+            <strong>Selected Verses</strong>
+            <span class="selection-count" id="selectionCount">
+                0 selected
+            </span>
+        </div>
+
+        <div class="selection-preview" id="selectionPreview">
+            Select verses to begin creating your message.
+        </div>
+
+        <div class="selection-buttons">
+            <button class="clear-button" onclick="clearSelection()">
+                Clear
+            </button>
+
+            <button
+                class="continue-button"
+                id="continueButton"
+                onclick="continueToVoice()"
+                disabled>
+                Continue →
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="data/bible-data.js"></script>
+
+<script>
+
+// APPLICATION STATE
+
+let testament = "old";
+let currentBook = null;
+let currentChapter = 1;
+
+let selectedVerses = [];
+let favourites = [];
+
+
+// STORAGE
+
+function loadStorage() {
+    try {
+        selectedVerses = JSON.parse(
+            localStorage.getItem("dws_selected_verses") || "[]"
+        );
+
+        favourites = JSON.parse(
+            localStorage.getItem("dws_favourites") || "[]"
+        );
+    } catch (error) {
+        selectedVerses = [];
+        favourites = [];
+    }
+}
+
+function saveStorage() {
+    localStorage.setItem(
+        "dws_selected_verses",
+        JSON.stringify(selectedVerses)
+    );
+
+    localStorage.setItem(
+        "dws_favourites",
+        JSON.stringify(favourites)
+    );
+}
+
+
+// BIBLE DATA
+
+function getBooks() {
+    if (typeof BIBLE_DATA === "undefined") {
+        return [];
+    }
+
+    return BIBLE_DATA;
+}
+
+function getBookTestament(index) {
+    return index < 39 ? "old" : "new";
+}
+
+function initialiseBible() {
+    const books = getBooks();
+
+    if (!books.length) {
+        document.getElementById("verseList").innerHTML =
+            `<div class="empty-message">
+                Bible data not loaded.<br><br>
+                Please add your Bible content to
+                data/bible-data.js.
+            </div>`;
+
+        document.getElementById("bookSelect").innerHTML =
+            `<option>No Bible data available</option>`;
+
+        return;
+    }
+
+    loadStorage();
+    renderBooks();
+}
+
+
+// TESTAMENT
+
+function setTestament(value) {
+    testament = value;
+
+    document.getElementById("oldTestament")
+        .classList.toggle("active", value === "old");
+
+    document.getElementById("newTestament")
+        .classList.toggle("active", value === "new");
+
+    renderBooks();
+}
+
+
+// BOOK SELECTION
+
+function renderBooks() {
+    const books = getBooks();
+
+    const filtered = books.filter((book, index) =>
+        getBookTestament(index) === testament
+    );
+
+    const select = document.getElementById("bookSelect");
+
+    select.innerHTML = "";
+
+    filtered.forEach(book => {
+        const option = document.createElement("option");
+
+        option.value = book.abbrev;
+        option.textContent = book.name;
+
+        select.appendChild(option);
+    });
+
+    if (filtered.length) {
+        currentBook = filtered[0];
+        selectBook(filtered[0].abbrev);
+    }
+}
+
+function selectBook(abbrev) {
+    currentBook = getBooks().find(
+        book => book.abbrev === abbrev
+    );
+
+    if (!currentBook) return;
+
+    currentChapter = 1;
+    renderChapters();
+}
+
+
+// CHAPTER SELECTION
+
+function renderChapters() {
+    const grid = document.getElementById("chapterGrid");
+
+    grid.innerHTML = "";
+
+    if (!currentBook) return;
+
+    currentBook.chapters.forEach((chapter, index) => {
+        const number = index + 1;
+
+        const button = document.createElement("button");
+
+        button.className = "chapter-button";
+        button.textContent = number;
+        button.onclick = () => selectChapter(number);
+
+        if (number === currentChapter) {
+            button.classList.add("active");
+        }
+
+        grid.appendChild(button);
+    });
+
+    renderVerses();
+}
+
+function selectChapter(number) {
+    currentChapter = number;
+    renderChapters();
+}
+
+
+// VERSE DISPLAY
+
+function getVerseId(book, chapter, verse) {
+    return `${book.abbrev}-${chapter}-${verse}`;
+}
+
+function renderVerses() {
+    if (!currentBook) return;
+
+    const list = document.getElementById("verseList");
+
+    const search = document.getElementById("verseSearch")
+        .value.toLowerCase().trim();
+
+    const verses = currentBook.chapters[currentChapter - 1] || [];
+
+    document.getElementById("chapterTitle").textContent =
+        `${currentBook.name} - Chapter ${currentChapter}`;
+
+    document.getElementById("verseCount").textContent =
+        `${verses.length} verses`;
+
+    list.innerHTML = "";
+
+    let visibleCount = 0;
+
+    verses.forEach((text, index) => {
+        const verseNumber = index + 1;
+
+        if (search && !text.toLowerCase().includes(search)) {
+            return;
+        }
+
+        visibleCount++;
+
+        const id = getVerseId(
+            currentBook,
+            currentChapter,
+            verseNumber
+        );
+
+        const selected = selectedVerses.some(
+            item => item.id === id
+        );
+
+        const favourite = favourites.includes(id);
+
+        const card = document.createElement("div");
+
+        card.className =
+            "verse-card" + (selected ? " selected" : "");
+
+        card.innerHTML = `
+            <div class="verse-top">
+                <span class="verse-number">
+                    VERSE ${verseNumber}
+                </span>
+
+                <div class="verse-actions">
+                    <button class="icon-button ${favourite ? "favourite" : ""}"
+                        onclick="toggleFavourite('${id}')"
+                        aria-label="Toggle favourite">
+                        ${favourite ? "★" : "☆"}
+                    </button>
+
+                    <input
+                        type="checkbox"
+                        ${selected ? "checked" : ""}
+                        onchange="toggleVerse('${id}', ${verseNumber}, this.checked)"
+                        aria-label="Select verse ${verseNumber}">
+                </div>
+            </div>
+
+            <p class="verse-text"></p>
+        `;
+
+        card.querySelector(".verse-text").textContent = text;
+
+        list.appendChild(card);
+    });
+
+    if (!visibleCount) {
+        list.innerHTML = `
+            <div class="empty-message">
+                No matching verses found.
+            </div>
+        `;
+    }
+
+    updateSelectionPanel();
+}
+
+
+// VERSE SELECTION
+
+function toggleVerse(id, verseNumber, checked) {
+    if (checked) {
+        if (!selectedVerses.some(item => item.id === id)) {
+            selectedVerses.push({
+                id: id,
+                book: currentBook.name,
+                chapter: currentChapter,
+                verse: verseNumber,
+                reference:
+                    `${currentBook.name} ${currentChapter}:${verseNumber}`,
+                text:
+                    currentBook.chapters[currentChapter - 1][verseNumber - 1]
+            });
+        }
+    } else {
+        selectedVerses = selectedVerses.filter(
+            item => item.id !== id
+        );
+    }
+
+    saveStorage();
+    renderVerses();
+}
+
+function clearSelection() {
+    if (!selectedVerses.length) return;
+
+    if (!confirm("Clear all selected verses?")) return;
+
+    selectedVerses = [];
+
+    saveStorage();
+    renderVerses();
+}
+
+
+// FAVOURITES
+
+function toggleFavourite(id) {
+    if (favourites.includes(id)) {
+        favourites = favourites.filter(
+            item => item !== id
+        );
+    } else {
+        favourites.push(id);
+    }
+
+    saveStorage();
+    renderVerses();
+}
+
+
+// SELECTION SUMMARY
+
+function updateSelectionPanel() {
+    const count = selectedVerses.length;
+
+    document.getElementById("selectionCount").textContent =
+        `${count} selected`;
+
+    const preview = document.getElementById("selectionPreview");
+
+    if (!count) {
+        preview.textContent =
+            "Select verses to begin creating your message.";
+    } else {
+        preview.textContent = selectedVerses
+            .map(item => item.reference)
+            .join(" • ");
+    }
+
+    document.getElementById("continueButton").disabled =
+        count === 0;
+}
+
+
+// NEXT PAGE
+
+function continueToVoice() {
+    if (!selectedVerses.length) return;
+
+    // Save selected verses before navigation
+    localStorage.setItem(
+        "dws_selected_verses",
+        JSON.stringify(selectedVerses)
+    );
+
+    // Open the final editor directly
+    window.location.href = "generate.html";
+}
+
+function goHome() {
+    window.location.href = "index.html";
+}
+
+
+// START APPLICATION
+
+initialiseBible();
+
+</script>
+
+</body>
+</html>

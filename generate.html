@@ -1,0 +1,2210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#203B38">
+<title>Generate Studio | Daily Word Studio</title>
+
+<style>
+:root{
+ --primary:#285447;--dark:#203B38;--light:#E8F0EB;
+ --background:#F7F8F5;--text:#26332E;--muted:#829089;
+ --border:#E7EBE7;--accent:#D6B77A
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--background);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+[hidden]{display:none!important}
+
+.app{max-width:760px;min-height:100vh;margin:auto;padding-bottom:35px}
+.header{background:var(--dark);color:white;padding:20px;border-radius:0 0 24px 24px}
+.header-top{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.back-button{background:rgba(255,255,255,.12);color:white;width:40px;height:40px;border-radius:12px;font-size:20px;flex:none}
+.header h1{font-family:Georgia,serif;font-size:25px;font-weight:500}
+.header p{color:#C0D0C7;font-size:12px;margin-top:5px}
+.current-tab{display:inline-flex;align-items:center;gap:8px;background:rgba(214,183,122,.16);border:1px solid rgba(214,183,122,.4);color:#F0D8A7;border-radius:30px;padding:8px 15px;font-size:11px;font-weight:700}
+.current-tab span{width:7px;height:7px;background:#D6B77A;border-radius:50%}
+
+main{padding:22px 16px}
+.section{margin-bottom:25px}
+.section-heading{margin-bottom:13px}
+.section-heading h2{font-family:Georgia,serif;font-size:21px;font-weight:500}
+.section-heading p{color:var(--muted);font-size:12px;margin-top:5px}
+
+.preview-card,.audio-card,.settings-card,.generate-card{background:white;border:1px solid var(--border);border-radius:16px;padding:15px}
+.video-stage{width:100%;max-width:330px;margin:auto;position:relative;overflow:hidden;border-radius:13px;background:#172b25;aspect-ratio:9/16}
+.video-stage.landscape{aspect-ratio:16/9;max-width:100%}
+#previewCanvas{width:100%;height:100%;display:block;object-fit:contain}
+.preview-caption{color:var(--muted);text-align:center;font-size:10px;margin-top:12px}
+
+.audio-info{display:flex;align-items:center;gap:12px}
+.audio-icon{width:42px;height:42px;background:var(--light);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--primary);flex:none}
+.audio-details{flex:1;min-width:0}
+.audio-details strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.audio-details small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.audio-controls{display:flex;align-items:center;gap:12px;margin-top:17px}
+.play-button{width:39px;height:39px;border-radius:50%;background:var(--primary);color:white;flex:none}
+.audio-progress{flex:1;min-width:0}
+.audio-progress input{width:100%;accent-color:var(--primary)}
+.audio-times{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.audio-progress input,.field input[type=range]{accent-color:var(--primary)}
+
+.field{margin:11px 0}
+.field label,.control-label{display:block;font-size:11px;color:#53645B;margin-bottom:6px}
+.field input:not([type=checkbox]):not([type=range]):not([type=color]),.field select,.field textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:#FBFCFA;color:var(--text);font-size:12px}
+.field textarea{resize:vertical;min-height:65px}
+.field input[type=range]{width:100%}
+.field input[type=color]{width:100%;height:38px;border:1px solid var(--border);border-radius:8px;background:white;padding:3px}
+.field input[type=file]{width:100%;font-size:11px}
+.field input[type=checkbox]{accent-color:var(--primary);margin-right:6px}
+.inline-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{font-size:11px;color:#53645B;display:flex;align-items:center;gap:6px;margin:9px 0}
+.hint{font-size:10px;line-height:1.5;color:var(--muted);margin-top:6px}
+.asset-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asset-name{font-size:10px;color:var(--muted);overflow-wrap:anywhere;flex:1}
+.panel-title{font-size:13px;font-weight:700;color:var(--primary);margin:0 0 8px}
+.settings-card .panel-title:not(:first-child){margin-top:16px}
+.summary-divider{height:1px;background:var(--border);margin:13px 0}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:0}
+.setting-row span{font-size:12px}
+.setting-row strong{color:var(--primary);font-size:12px;text-align:right}
+.small-button{padding:8px 10px;border-radius:8px;background:#EEF3EF;color:var(--primary);font-size:10px;font-weight:700}
+.small-button.danger{background:#FCEEEE;color:#A33}
+.generate-card{text-align:center;padding:20px}
+.generate-icon{width:60px;height:60px;border-radius:18px;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:27px;margin:0 auto 13px}
+.generate-card h3{font-family:Georgia,serif;font-size:20px;font-weight:500}
+.generate-card p{color:var(--muted);font-size:12px;line-height:1.6;margin-top:9px}
+.generate-button,.download-button,.back-action{width:100%;margin-top:15px;padding:14px;border-radius:11px;font-weight:600;font-size:12px}
+.generate-button{background:var(--primary);color:white}
+.generate-button:disabled,.download-button:disabled{background:#AAB7AF;cursor:not-allowed}
+.download-button{background:#E8F0EB;color:var(--primary);margin-top:10px}
+.progress-section{margin-top:20px;text-align:left}
+.progress-header{display:flex;justify-content:space-between;font-size:11px;margin-bottom:9px}
+.progress-track{height:9px;border-radius:20px;background:#E8EDE9;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--primary);border-radius:20px;transition:width .15s linear}
+.progress-status{color:var(--muted);font-size:11px;margin-top:9px;text-align:left;overflow-wrap:anywhere}
+.back-action{border:1px solid var(--border);background:white;font-size:12px}
+.note{margin-top:12px;text-align:center;color:var(--muted);font-size:10px;line-height:1.6}
+.message{margin-top:10px;padding:10px;border-radius:9px;background:#F0F5F1;color:var(--primary);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.message.error{background:#FFF0EF;color:#9C3029}
+
+@media(min-width:601px){.app{padding-top:25px}.header{border-radius:24px}}
+@media(max-width:420px){main{padding-left:12px;padding-right:12px}.inline-fields{gap:7px}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+ <div class="header-top">
+  <button class="back-button" type="button" onclick="goBack()">←</button>
+  <div>
+   <h1>Generate Studio</h1>
+   <p>Your devotional video is almost ready</p>
+  </div>
+ </div>
+ <div class="current-tab"><span></span> GENERATE · CURRENT TAB</div>
+</header>
+
+<main>
+
+<!-- VOICE -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Voice Recording</h2>
+  <p>Upload a recording or use your previously saved narration</p>
+ </div>
+
+ <div class="audio-card">
+  <div class="field">
+   <label for="audioFileInput">Upload voice recording</label>
+   <input id="audioFileInput" type="file" accept="audio/*">
+   <p class="hint">Your uploaded recording is saved in this browser and restored when you return.</p>
+  </div>
+
+  <div class="asset-row">
+   <span class="asset-name" id="audioFileName">Checking saved recording...</span>
+   <button class="small-button danger" type="button" onclick="removeAsset('voice')">Remove</button>
+  </div>
+
+  <div class="audio-info" style="margin-top:15px">
+   <div class="audio-icon">♪</div>
+   <div class="audio-details">
+    <strong id="audioTitle">Voice recording</strong>
+    <small id="audioDuration">Waiting for audio</small>
+   </div>
+  </div>
+
+  <div class="audio-controls">
+   <button class="play-button" id="playButton" type="button" onclick="toggleAudio()" disabled>▶</button>
+   <div class="audio-progress">
+    <input type="range" id="audioProgress" min="0" max="100" value="0" disabled>
+    <div class="audio-times">
+     <span id="currentTime">00:00</span>
+     <span id="totalTime">00:00</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="field">
+   <label for="voiceVolume">Voice volume <span id="voiceVolumeValue">100%</span></label>
+   <input id="voiceVolume" type="range" min="0" max="150" value="100">
+  </div>
+ </div>
+</section>
+
+<!-- TEXT SETTINGS -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Text & Animation Settings</h2>
+  <p>Customize how your Bible verses appear</p>
+ </div>
+
+ <div class="settings-card">
+
+  <div class="field">
+   <label for="fontFamily">Font family</label>
+   <select id="fontFamily">
+    <option value="Georgia">Georgia</option>
+    <option value="Arial">Arial</option>
+    <option value="Verdana">Verdana</option>
+    <option value="Times New Roman">Times New Roman</option>
+    <option value="Trebuchet MS">Trebuchet MS</option>
+    <option value="Impact">Impact</option>
+   </select>
+  </div>
+
+  <div class="inline-fields">
+   <div class="field">
+    <label for="fontSize">Font size (px)</label>
+    <input id="fontSize" type="number" min="24" max="150" value="58">
+   </div>
+   <div class="field">
+    <label for="fontWeight">Font weight</label>
+    <select id="fontWeight">
+     <option value="400">Regular</option>
+     <option value="600">Semi-bold</option>
+     <option value="700" selected>Bold</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="inline-fields">
+   <div class="field">
+    <label for="textColor">Verse colour</label>
+    <input id="textColor" type="color" value="#FFFFFF">
+   </div>
+   <div class="field">
+    <label for="referenceColor">Reference colour</label>
+    <input id="referenceColor" type="color" value="#F2DDAF">
+   </div>
+  </div>
+
+  <div class="inline-fields">
+   <div class="field">
+    <label for="textAlign">Text alignment</label>
+    <select id="textAlign">
+     <option value="center">Center</option>
+     <option value="left">Left</option>
+     <option value="right">Right</option>
+    </select>
+   </div>
+   <div class="field">
+    <label for="textPosition">Text position</label>
+    <select id="textPosition">
+     <option value="top">Top</option>
+     <option value="center" selected>Center</option>
+     <option value="bottom">Bottom</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="field">
+   <label for="lineSpacing">Line spacing <span id="lineSpacingValue">1.35×</span></label>
+   <input id="lineSpacing" type="range" min="1" max="2" step=".05" value="1.35">
+  </div>
+
+  <div class="field">
+   <label for="textPadding">Side padding <span id="textPaddingValue">8%</span></label>
+   <input id="textPadding" type="range" min="4" max="18" value="8">
+  </div>
+
+  <div class="field">
+   <label for="referenceSize">Reference size <span id="referenceSizeValue">30 px</span></label>
+   <input id="referenceSize" type="range" min="18" max="60" value="30">
+  </div>
+
+  <div class="field">
+   <label for="textAnimation">Text animation</label>
+   <select id="textAnimation">
+    <option value="none">No animation</option>
+    <option value="fade">Fade in / fade out</option>
+    <option value="word">Word by word</option>
+    <option value="line">Line by line</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label for="animationDuration">Animation duration <span id="animationDurationValue">3 seconds</span></label>
+   <input id="animationDuration" type="range" min="1" max="15" step=".5" value="3">
+   <p class="hint">Controls how long the animation takes to complete for each verse. The completed text stays visible until the next verse.</p>
+  </div>
+
+  <div class="inline-fields">
+   <div class="field">
+    <label for="fadeIn">Fade in (seconds)</label>
+    <input id="fadeIn" type="number" min="0" max="5" step=".1" value=".8">
+   </div>
+   <div class="field">
+    <label for="fadeOut">Fade out (seconds)</label>
+    <input id="fadeOut" type="number" min="0" max="5" step=".1" value=".6">
+   </div>
+  </div>
+
+  <label class="checkline"><input id="textShadow" type="checkbox" checked> Enable text shadow</label>
+
+  <div class="field">
+   <label for="shadowStrength">Shadow strength <span id="shadowStrengthValue">75%</span></label>
+   <input id="shadowStrength" type="range" min="0" max="100" value="75">
+  </div>
+ </div>
+</section>
+
+<!-- LIVE PREVIEW -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Live Video Preview</h2>
+  <p>See your text changes immediately on the selected background</p>
+ </div>
+
+ <div class="preview-card">
+  <div class="video-stage" id="videoStage">
+   <canvas id="previewCanvas" width="720" height="1280"></canvas>
+  </div>
+
+  <div class="audio-controls" style="justify-content:center">
+   <button class="play-button" id="previewPlayButton" type="button" onclick="togglePreview()">▶</button>
+   <span class="hint" id="previewTime">Live preview ready</span>
+   <button class="small-button" type="button" onclick="stopPreview()">Stop</button>
+  </div>
+
+  <div class="preview-caption">Live canvas preview · Same renderer used for export</div>
+ </div>
+</section>
+
+<!-- LOGO -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Logo Settings</h2>
+  <p>Upload a persistent logo for your devotional videos</p>
+ </div>
+
+ <div class="settings-card">
+  <div class="field">
+   <label for="logoFile">Upload logo (PNG, JPG or WebP)</label>
+   <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+  </div>
+  <div class="asset-row">
+   <span class="asset-name" id="logoInfo">No logo uploaded</span>
+   <button class="small-button danger" type="button" onclick="removeAsset('logo')">Remove</button>
+  </div>
+  <label class="checkline"><input id="showLogo" type="checkbox" checked> Show logo in video</label>
+  <div class="field">
+   <label for="logoSize">Logo width <span id="logoSizeValue">18%</span></label>
+   <input id="logoSize" type="range" min="5" max="40" value="18">
+  </div>
+  <div class="field">
+   <label for="logoOpacity">Logo opacity <span id="logoOpacityValue">90%</span></label>
+   <input id="logoOpacity" type="range" min="10" max="100" value="90">
+  </div>
+  <div class="field">
+   <label for="logoPosition">Logo position</label>
+   <select id="logoPosition">
+    <option value="top-left">Top left</option>
+    <option value="top-right">Top right</option>
+    <option value="bottom-left">Bottom left</option>
+    <option value="bottom-right" selected>Bottom right</option>
+    <option value="custom">Custom coordinates</option>
+   </select>
+  </div>
+  <div id="customLogoPosition" hidden>
+   <div class="field">
+    <label for="logoX">Horizontal position <span id="logoXValue">90%</span></label>
+    <input id="logoX" type="range" min="0" max="100" value="90">
+   </div>
+   <div class="field">
+    <label for="logoY">Vertical position <span id="logoYValue">90%</span></label>
+    <input id="logoY" type="range" min="0" max="100" value="90">
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- INTRO / OUTRO -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Intro / Outro Videos</h2>
+  <p>Optional clips placed before and after the main devotional</p>
+ </div>
+
+ <div class="settings-card">
+  <div class="panel-title">INTRO VIDEO</div>
+  <div class="field">
+   <label for="introFile">Upload intro video</label>
+   <input id="introFile" type="file" accept="video/*">
+  </div>
+  <div class="asset-row">
+   <span class="asset-name" id="introInfo">No intro uploaded</span>
+   <button class="small-button danger" type="button" onclick="removeAsset('intro')">Remove</button>
+  </div>
+  <label class="checkline"><input id="enableIntro" type="checkbox"> Include intro video</label>
+  <label class="checkline"><input id="introAudio" type="checkbox"> Include intro's original audio</label>
+  <div class="field">
+   <label for="introFit">Intro fitting</label>
+   <select id="introFit">
+    <option value="cover">Cover</option>
+    <option value="contain">Contain</option>
+    <option value="stretch">Stretch</option>
+   </select>
+  </div>
+
+  <div class="summary-divider"></div>
+  <div class="panel-title">OUTRO VIDEO</div>
+  <div class="field">
+   <label for="outroFile">Upload outro video</label>
+   <input id="outroFile" type="file" accept="video/*">
+  </div>
+  <div class="asset-row">
+   <span class="asset-name" id="outroInfo">No outro uploaded</span>
+   <button class="small-button danger" type="button" onclick="removeAsset('outro')">Remove</button>
+  </div>
+  <label class="checkline"><input id="enableOutro" type="checkbox"> Include outro video</label>
+  <label class="checkline"><input id="outroAudio" type="checkbox"> Include outro's original audio</label>
+  <div class="field">
+   <label for="outroFit">Outro fitting</label>
+   <select id="outroFit">
+    <option value="cover">Cover</option>
+    <option value="contain">Contain</option>
+    <option value="stretch">Stretch</option>
+   </select>
+  </div>
+
+  <div class="summary-divider"></div>
+  <label class="checkline"><input id="useTransitions" type="checkbox"> Fade through black between sections</label>
+  <div class="field">
+   <label for="transitionDuration">Transition duration <span id="transitionDurationValue">0.6 sec</span></label>
+   <input id="transitionDuration" type="range" min=".2" max="2" step=".1" value=".6">
+  </div>
+ </div>
+</section>
+
+<!-- BACKGROUND -->
+<section class="section">
+ <div class="section-heading">
+  <h2>Video Settings</h2>
+  <p>Upload and configure your background video</p>
+ </div>
+
+ <div class="settings-card">
+  <div class="panel-title">BACKGROUND VIDEO</div>
+  <div class="field">
+   <label for="backgroundFile">Upload background video</label>
+   <input id="backgroundFile" type="file" accept="video/*">
+   <p class="hint">Your uploaded background is saved in this browser.</p>
+  </div>
+  <div class="asset-row">
+   <span class="asset-name" id="backgroundInfo">No background video uploaded</span>
+   <button class="small-button danger" type="button" onclick="removeAsset('background')">Remove</button>
+  </div>
+  <div class="setting-row">
+   <span>Selected background</span>
+   <strong id="backgroundSummary">Not selected</strong>
+  </div>
+  <div class="setting-row">
+   <span>Orientation</span>
+   <strong id="orientationSummary">Portrait (9:16)</strong>
+  </div>
+  <div class="setting-row">
+   <span>Text position</span>
+   <strong id="positionSummary">Center</strong>
+  </div>
+  <div class="field">
+   <label for="backgroundFit">Background fitting</label>
+   <select id="backgroundFit">
+    <option value="cover">Cover</option>
+    <option value="contain">Contain</option>
+    <option value="stretch">Stretch</option>
+   </select>
+  </div>
+  <label class="checkline"><input id="loopBackground" type="checkbox" checked> Loop background when shorter than voice</label>
+ </div>
+</section>
+
+<!-- GENERATE -->
+<section class="section">
+ <div class="generate-card">
+  <div class="generate-icon">✨</div>
+  <h3>Ready to Create?</h3>
+  <p>Your verses, voice, background and branding are ready. Keep this page open while the browser records your finished devotional video.</p>
+
+  <button class="generate-button" id="generateButton" type="button" onclick="startGeneration()" disabled>Generate Video</button>
+
+  <div class="progress-section" id="progressSection" hidden>
+   <div class="progress-header">
+    <strong id="progressLabel">Preparing video</strong>
+    <strong id="progressPercent">0%</strong>
+   </div>
+   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+   <div class="progress-status" id="progressStatus">Waiting to start...</div>
+  </div>
+
+  <button class="download-button" id="downloadButton" type="button" disabled onclick="downloadVideo()">Download Video</button>
+
+  <div class="message" id="appMessage" role="status">Loading your saved content...</div>
+  <p class="note">Export uses Canvas captureStream, Web Audio and MediaRecorder. Chrome or Edge on HTTPS or localhost is recommended.</p>
+ </div>
+</section>
+
+<section class="bottom-actions">
+ <button class="back-action" type="button" onclick="goBack()">← Back to Bible Explorer</button>
+</section>
+
+</main>
+</div>
+
+<!-- SINGLE AUDIO ELEMENT -->
+<audio id="audioElement" preload="auto"></audio>
+<video id="backgroundVideo" muted playsinline preload="auto" hidden></video>
+<video id="introVideo" playsinline preload="auto" hidden></video>
+<video id="outroVideo" playsinline preload="auto" hidden></video>
+
+<script>
+"use strict";
+
+/* =========================================
+   DAILY WORD STUDIO - GENERATE
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("previewCanvas");
+const ctx = canvas.getContext("2d",{alpha:false});
+
+const audioElement = $("audioElement");
+const backgroundVideo = $("backgroundVideo");
+const introVideo = $("introVideo");
+const outroVideo = $("outroVideo");
+
+const SETTINGS_KEY = "dws_generate_studio_settings";
+const MEDIA_DB_NAME = "DailyWordStudioMedia";
+const MEDIA_DB_VERSION = 1;
+const MEDIA_STORE = "assets";
+
+const VIDEO_LIBRARY = {
+ mountain:[
+  {id:101,name:"Mountain Morning",path:"videos/mountain/mountain-01.mp4"},
+  {id:102,name:"Misty Mountains",path:"videos/mountain/mountain-02.mp4"}
+ ],
+ ocean:[
+  {id:201,name:"Calm Ocean",path:"videos/ocean/ocean-01.mp4"},
+  {id:202,name:"Ocean Waves",path:"videos/ocean/ocean-02.mp4"}
+ ],
+ sky:[
+  {id:301,name:"Beautiful Clouds",path:"videos/sky/sky-01.mp4"},
+  {id:302,name:"Blue Sky",path:"videos/sky/sky-02.mp4"}
+ ],
+ forest:[
+  {id:401,name:"Green Forest",path:"videos/forest/forest-01.mp4"},
+  {id:402,name:"Forest Light",path:"videos/forest/forest-02.mp4"}
+ ],
+ sunrise:[
+  {id:501,name:"Golden Sunrise",path:"videos/sunrise/sunrise-01.mp4"},
+  {id:502,name:"Sunrise Horizon",path:"videos/sunrise/sky-02.mp4"}
+ ],
+ waterfall:[
+  {id:601,name:"Waterfall",path:"videos/waterfall/waterfall-01.mp4"},
+  {id:602,name:"River Waterfall",path:"videos/waterfall/waterfall-02.mp4"}
+ ]
+};
+
+let verses=[];
+let templateSettings=null;
+let audioFile=null;
+
+let audioURL=null;
+let backgroundURL=null;
+let introURL=null;
+let outroURL=null;
+let logoURL=null;
+let logoImage=null;
+
+let mediaDB=null;
+
+let audioContext=null;
+let voiceSource=null;
+let voiceGain=null;
+let audioDestination=null;
+let audioGraphReady=false;
+
+let isPreviewing=false;
+let isExporting=false;
+let animationFrame=null;
+let previewStartTime=0;
+let previewOffset=0;
+
+let activeSegment="idle";
+let segmentElapsed=0;
+let globalElapsed=0;
+let totalTimelineDuration=0;
+let sequenceStart=0;
+
+let lastExportBlob=null;
+let lastExportURL=null;
+let recorder=null;
+let currentVideoAudioNodes=[];
+let activeRunToken=0;
+
+function clamp(n,min,max){
+ return Math.max(min,Math.min(max,n));
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return "00:00";
+ const s=Math.floor(seconds);
+ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+
+function message(text,isError=false){
+ const el=$("appMessage");
+ el.textContent=text;
+ el.classList.toggle("error",isError);
+}
+
+function setProgress(label,status,percent){
+ $("progressSection").hidden=false;
+ $("progressLabel").textContent=label;
+ $("progressStatus").textContent=status;
+ const p=clamp(percent,0,100);
+ $("progressFill").style.width=p+"%";
+ $("progressPercent").textContent=Math.round(p)+"%";
+}
+
+function getVerseReference(v){
+ return String(v.reference||v.ref||v.bookReference||"Bible Verse");
+}
+
+function getVerseText(v){
+ return String(v.text||v.content||v.verse||"");
+}
+
+/* =========================================
+   LOAD BIBLE AND TEMPLATE DATA
+========================================= */
+
+function loadVerses(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem("dws_selected_verses")||"[]");
+  verses=Array.isArray(parsed)?parsed:[];
+ }catch(e){
+  verses=[];
+ }
+}
+
+function loadTemplate(){
+ try{
+  templateSettings=JSON.parse(localStorage.getItem("dws_template_settings")||"null");
+ }catch(e){
+  templateSettings=null;
+ }
+
+ if(!templateSettings)return;
+
+ const category=templateSettings.category||"mountain";
+ const orientation=templateSettings.orientation==="horizontal"?"landscape":"portrait";
+
+ $("orientationSummary").textContent=orientation==="landscape"?"Landscape (16:9)":"Portrait (9:16)";
+
+ const position=templateSettings.textPosition||"center";
+ $("textPosition").value=["top","center","bottom"].includes(position)?position:"center";
+
+ $("backgroundSummary").textContent=category.charAt(0).toUpperCase()+category.slice(1);
+
+ let chosen=null;
+
+ if(templateSettings.random){
+  const list=VIDEO_LIBRARY[category]||[];
+  if(list.length)chosen=list[Math.floor(Math.random()*list.length)];
+ }else if(templateSettings.video){
+  chosen=templateSettings.video;
+ }
+
+ if(!chosen&&templateSettings.resolvedVideo)chosen=templateSettings.resolvedVideo;
+
+ if(chosen){
+  templateSettings.resolvedVideo=chosen;
+  const path=chosen.path||chosen.url||chosen.src;
+  if(path)loadBackground(path);
+ }
+
+ setCanvasOrientation(orientation);
+}
+
+function setCanvasOrientation(orientation){
+ const landscape=orientation==="landscape";
+ canvas.width=landscape?1280:720;
+ canvas.height=landscape?720:1280;
+ $("videoStage").classList.toggle("landscape",landscape);
+ drawFrame();
+}
+
+function loadBackground(path){
+ if(backgroundURL){
+  URL.revokeObjectURL(backgroundURL);
+  backgroundURL=null;
+ }
+ backgroundVideo.src=path;
+ backgroundVideo.loop=false;
+ backgroundVideo.load();
+ backgroundVideo.onloadedmetadata=()=>{
+  backgroundVideo.currentTime=0;
+  drawFrame();
+  updateGenerateButton();
+ };
+ backgroundVideo.onerror=()=>{
+  message("The selected background video could not be loaded. Check its path.",true);
+ };
+ backgroundVideo.play().then(()=>backgroundVideo.pause()).catch(()=>{});
+}
+
+/* =========================================
+   INDEXEDDB STORAGE
+========================================= */
+
+function openMediaDatabase(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(MEDIA_DB_NAME,MEDIA_DB_VERSION);
+
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains(MEDIA_STORE)){
+    db.createObjectStore(MEDIA_STORE);
+   }
+  };
+
+  req.onsuccess=()=>{
+   mediaDB=req.result;
+   mediaDB.onversionchange=()=>mediaDB.close();
+   resolve(mediaDB);
+  };
+
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function putAsset(key,blob){
+ return new Promise((resolve,reject)=>{
+  const tx=mediaDB.transaction(MEDIA_STORE,"readwrite");
+  tx.objectStore(MEDIA_STORE).put(blob,key);
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error("Save cancelled."));
+ });
+}
+
+function getAsset(key){
+ return new Promise((resolve,reject)=>{
+  const tx=mediaDB.transaction(MEDIA_STORE,"readonly");
+  const req=tx.objectStore(MEDIA_STORE).get(key);
+  req.onsuccess=()=>resolve(req.result||null);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function deleteStoredAsset(key){
+ return new Promise((resolve,reject)=>{
+  const tx=mediaDB.transaction(MEDIA_STORE,"readwrite");
+  tx.objectStore(MEDIA_STORE).delete(key);
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+/* =========================================
+   AUDIO LOADING AND UPLOADING
+========================================= */
+
+function loadSavedAudio(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open("DailyWordStudio",1);
+
+  req.onsuccess=()=>{
+   const db=req.result;
+
+   if(!db.objectStoreNames.contains("audio")){
+    db.close();
+    resolve(null);
+    return;
+   }
+
+   let tx;
+
+   try{
+    tx=db.transaction("audio","readonly");
+   }catch(e){
+    db.close();
+    reject(e);
+    return;
+   }
+
+   const get=tx.objectStore("audio").get("currentRecording");
+
+   get.onsuccess=()=>{
+    const value=get.result||null;
+    db.close();
+
+    if(!value){
+     resolve(null);
+     return;
+    }
+
+    if(value instanceof Blob){
+     resolve(value);
+     return;
+    }
+
+    const blob=value.blob||value.audioBlob||value.data||value.file||null;
+
+    if(blob instanceof Blob){
+     try{
+      Object.defineProperty(blob,"name",{
+       value:value.name||"Voice recording",
+       configurable:true
+      });
+     }catch(e){}
+     resolve(blob);
+    }else{
+     resolve(null);
+    }
+   };
+
+   get.onerror=()=>{
+    const err=get.error;
+    db.close();
+    reject(err);
+   };
+  };
+
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function setAudioFile(blob){
+ if(audioURL){
+  URL.revokeObjectURL(audioURL);
+  audioURL=null;
+ }
+
+ audioFile=blob;
+ audioURL=URL.createObjectURL(blob);
+ audioElement.src=audioURL;
+ audioElement.load();
+
+ audioElement.onloadedmetadata=()=>{
+  $("audioFileName").textContent=blob.name||"Voice recording";
+  $("audioTitle").textContent=blob.name||"Voice recording";
+  $("audioDuration").textContent="Duration: "+formatTime(audioElement.duration);
+  $("totalTime").textContent=formatTime(audioElement.duration);
+  $("audioProgress").max=audioElement.duration||100;
+  $("audioProgress").disabled=false;
+  $("playButton").disabled=false;
+  updateGenerateButton();
+  drawFrame();
+ };
+
+ audioElement.onerror=()=>{
+  message("The selected audio format could not be played by this browser.",true);
+ };
+}
+
+async function initialiseAudio(){
+ try{
+  let saved=await getAsset("voice");
+
+  if(!saved){
+   saved=await loadSavedAudio();
+  }
+
+  if(saved){
+   setAudioFile(saved);
+  }else{
+   $("audioFileName").textContent="No recording selected";
+   $("audioTitle").textContent="Upload your voice recording";
+   $("audioDuration").textContent="No audio available";
+  }
+ }catch(error){
+  console.error(error);
+  message("Could not load voice recording: "+error.message,true);
+ }
+}
+
+$("audioFileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("audio/")){
+  message("Please select a valid audio file.",true);
+  e.target.value="";
+  return;
+ }
+
+ try{
+  message("Saving voice recording...");
+  await putAsset("voice",file);
+  setAudioFile(file);
+  message("Voice recording saved successfully in this browser.");
+ }catch(error){
+  message("Could not save audio: "+error.message,true);
+ }
+
+ e.target.value="";
+});
+
+function toggleAudio(){
+ if(!audioFile)return;
+
+ if(audioElement.paused){
+  audioElement.play().catch(err=>message("Audio playback failed: "+err.message,true));
+ }else{
+  audioElement.pause();
+ }
+}
+
+audioElement.addEventListener("play",()=>{
+ $("playButton").textContent="Ⅱ";
+});
+
+audioElement.addEventListener("pause",()=>{
+ $("playButton").textContent="▶";
+});
+
+audioElement.addEventListener("ended",()=>{
+ $("playButton").textContent="▶";
+});
+
+audioElement.addEventListener("timeupdate",()=>{
+ $("currentTime").textContent=formatTime(audioElement.currentTime);
+ $("audioProgress").value=audioElement.currentTime;
+});
+
+$("audioProgress").addEventListener("input",()=>{
+ audioElement.currentTime=Number($("audioProgress").value);
+});
+
+/* =========================================
+   RESTORE AND APPLY ASSETS
+========================================= */
+
+async function setMediaElementSource(element,blob,kind){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(blob);
+  element.src=url;
+  element.preload="auto";
+
+  element.onloadedmetadata=()=>{
+   resolve({
+    url,
+    duration:Number.isFinite(element.duration)?element.duration:0
+   });
+  };
+
+  element.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("Could not load "+kind+"."));
+  };
+
+  element.load();
+ });
+}
+
+async function applyBackgroundVideo(blob,save=true){
+ if(save)await putAsset("background",blob);
+
+ if(backgroundURL)URL.revokeObjectURL(backgroundURL);
+
+ const result=await setMediaElementSource(backgroundVideo,blob,"background video");
+ backgroundURL=result.url;
+ backgroundVideo.loop=false;
+
+ $("backgroundInfo").textContent=(blob.name||"Background video")+" · "+formatTime(result.duration);
+ $("backgroundSummary").textContent=blob.name||"Uploaded background";
+
+ backgroundVideo.currentTime=0;
+ drawFrame();
+ updateGenerateButton();
+}
+
+async function applyLogo(blob,save=true){
+ if(save)await putAsset("logo",blob);
+ if(logoURL)URL.revokeObjectURL(logoURL);
+
+ logoURL=URL.createObjectURL(blob);
+
+ const img=new Image();
+
+ await new Promise((resolve,reject)=>{
+  img.onload=resolve;
+  img.onerror=()=>reject(new Error("Could not read logo image."));
+  img.src=logoURL;
+ });
+
+ logoImage=img;
+ $("logoInfo").textContent="Logo ready · "+img.naturalWidth+" × "+img.naturalHeight;
+ drawFrame();
+}
+
+async function applyVideoAsset(which,blob,save=true){
+ const element=which==="intro"?introVideo:outroVideo;
+
+ if(save)await putAsset(which,blob);
+
+ const old=which==="intro"?introURL:outroURL;
+ if(old)URL.revokeObjectURL(old);
+
+ const result=await setMediaElementSource(element,blob,which);
+
+ if(which==="intro")introURL=result.url;
+ else outroURL=result.url;
+
+ $(which+"Info").textContent=(blob.name||which+" video")+" · "+formatTime(result.duration);
+ drawFrame();
+}
+
+async function restoreAssets(){
+ const entries=[
+  ["background",blob=>applyBackgroundVideo(blob,false)],
+  ["voice",blob=>{setAudioFile(blob);return Promise.resolve();}],
+  ["logo",blob=>applyLogo(blob,false)],
+  ["intro",blob=>applyVideoAsset("intro",blob,false)],
+  ["outro",blob=>applyVideoAsset("outro",blob,false)]
+ ];
+
+ for(const [key,restore] of entries){
+  try{
+   const blob=await getAsset(key);
+   if(blob)await restore(blob);
+  }catch(error){
+   console.warn("Could not restore "+key,error);
+  }
+ }
+}
+
+$("backgroundFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  await applyBackgroundVideo(file,true);
+  message("Background video saved.");
+ }catch(error){
+  message(error.message,true);
+ }
+
+ e.target.value="";
+});
+
+$("logoFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  await applyLogo(file,true);
+  message("Logo saved.");
+ }catch(error){
+  message(error.message,true);
+ }
+
+ e.target.value="";
+});
+
+$("introFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  await applyVideoAsset("intro",file,true);
+  $("enableIntro").checked=true;
+  message("Intro video saved.");
+ }catch(error){
+  message(error.message,true);
+ }
+
+ e.target.value="";
+});
+
+$("outroFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  await applyVideoAsset("outro",file,true);
+  $("enableOutro").checked=true;
+  message("Outro video saved.");
+ }catch(error){
+  message(error.message,true);
+ }
+
+ e.target.value="";
+});
+
+async function removeAsset(which){
+ try{
+  await deleteStoredAsset(which);
+
+  if(which==="voice"){
+   audioElement.pause();
+   audioElement.removeAttribute("src");
+   audioElement.load();
+
+   if(audioURL)URL.revokeObjectURL(audioURL);
+   audioURL=null;
+   audioFile=null;
+
+   $("audioFileName").textContent="No recording selected";
+   $("audioTitle").textContent="Upload your voice recording";
+   $("audioDuration").textContent="No audio available";
+   $("playButton").disabled=true;
+   $("audioProgress").disabled=true;
+  }
+
+  if(which==="logo"){
+   if(logoURL)URL.revokeObjectURL(logoURL);
+   logoURL=null;
+   logoImage=null;
+   $("logoInfo").textContent="No logo uploaded";
+  }
+
+  if(which==="background"){
+   if(backgroundURL)URL.revokeObjectURL(backgroundURL);
+   backgroundURL=null;
+   backgroundVideo.pause();
+   backgroundVideo.removeAttribute("src");
+   backgroundVideo.load();
+   $("backgroundInfo").textContent="No background video uploaded";
+   $("backgroundSummary").textContent="Not selected";
+  }
+
+  if(which==="intro"||which==="outro"){
+   const el=which==="intro"?introVideo:outroVideo;
+   const old=which==="intro"?introURL:outroURL;
+
+   if(old)URL.revokeObjectURL(old);
+
+   if(which==="intro")introURL=null;
+   else outroURL=null;
+
+   el.pause();
+   el.removeAttribute("src");
+   el.load();
+
+   $(which+"Info").textContent="No "+which+" uploaded";
+  }
+
+  drawFrame();
+  updateGenerateButton();
+  message(which.charAt(0).toUpperCase()+which.slice(1)+" removed.");
+
+ }catch(error){
+  message("Could not remove asset: "+error.message,true);
+ }
+}
+
+/* =========================================
+   SETTINGS
+========================================= */
+
+function readSettings(){
+ const ids=[
+  "fontFamily","fontSize","fontWeight","textColor","referenceColor",
+  "textAlign","textPosition","lineSpacing","textPadding","referenceSize",
+  "textAnimation","animationDuration","fadeIn","fadeOut","textShadow",
+  "shadowStrength","showLogo","logoSize","logoOpacity","logoPosition",
+  "logoX","logoY","enableIntro","introAudio","introFit","enableOutro",
+  "outroAudio","outroFit","useTransitions","transitionDuration",
+  "backgroundFit","loopBackground","voiceVolume"
+ ];
+
+ const s={};
+
+ ids.forEach(id=>{
+  const el=$(id);
+  s[id]=el.type==="checkbox"?el.checked:el.value;
+ });
+
+ return s;
+}
+
+function saveSettings(){
+ try{
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(readSettings()));
+ }catch(e){
+  console.warn("Could not save settings",e);
+ }
+}
+
+function restoreSettings(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
+  if(!saved)return;
+
+  Object.entries(saved).forEach(([id,value])=>{
+   const el=$(id);
+   if(!el)return;
+   if(el.type==="checkbox")el.checked=!!value;
+   else el.value=value;
+  });
+ }catch(e){
+  console.warn("Could not restore settings",e);
+ }
+
+ updateSettingLabels();
+}
+
+function updateSettingLabels(){
+ const pairs=[
+  ["lineSpacing","lineSpacingValue",v=>Number(v).toFixed(2)+"×"],
+  ["textPadding","textPaddingValue",v=>v+"%"],
+  ["referenceSize","referenceSizeValue",v=>v+" px"],
+  ["shadowStrength","shadowStrengthValue",v=>v+"%"],
+  ["logoSize","logoSizeValue",v=>v+"%"],
+  ["logoOpacity","logoOpacityValue",v=>v+"%"],
+  ["logoX","logoXValue",v=>v+"%"],
+  ["logoY","logoYValue",v=>v+"%"],
+  ["transitionDuration","transitionDurationValue",v=>Number(v).toFixed(1)+" sec"],
+  ["voiceVolume","voiceVolumeValue",v=>v+"%"],
+  ["animationDuration","animationDurationValue",v=>v+" seconds"]
+ ];
+
+ pairs.forEach(([input,label,format])=>{
+  $(label).textContent=format($(input).value);
+ });
+
+ $("customLogoPosition").hidden=$("logoPosition").value!=="custom";
+
+ $("positionSummary").textContent=$("textPosition").value.charAt(0).toUpperCase()+$("textPosition").value.slice(1);
+}
+
+document.querySelectorAll(".settings-card input,.settings-card select").forEach(el=>{
+ el.addEventListener("input",()=>{
+  updateSettingLabels();
+  saveSettings();
+  drawFrame();
+ });
+
+ el.addEventListener("change",()=>{
+  updateSettingLabels();
+  saveSettings();
+  drawFrame();
+ });
+});
+
+/* =========================================
+   AUDIO VOLUME
+========================================= */
+
+function ensureAudioGraph(){
+ if(audioGraphReady)return;
+
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error("Web Audio API is not supported.");
+
+ audioContext=new AC();
+
+ voiceSource=audioContext.createMediaElementSource(audioElement);
+ voiceGain=audioContext.createGain();
+ audioDestination=audioContext.createMediaStreamDestination();
+
+ voiceSource.connect(voiceGain);
+ voiceGain.connect(audioContext.destination);
+ voiceGain.connect(audioDestination);
+
+ audioGraphReady=true;
+ updateVoiceVolume();
+}
+
+function updateVoiceVolume(){
+ const value=Number($("voiceVolume").value);
+
+ $("voiceVolumeValue").textContent=value+"%";
+
+ if(voiceGain){
+  voiceGain.gain.setTargetAtTime(
+   value/100,
+   audioContext.currentTime,
+   .015
+  );
+ }
+}
+
+$("voiceVolume").addEventListener("input",()=>{
+ updateVoiceVolume();
+ saveSettings();
+});
+
+$("voiceVolume").addEventListener("change",()=>{
+ updateVoiceVolume();
+ saveSettings();
+});
+
+/* =========================================
+   CANVAS RENDERING
+========================================= */
+
+function drawFittedVideo(videoEl,fit){
+ const w=canvas.width,h=canvas.height;
+
+ if(!videoEl||videoEl.readyState<2||!videoEl.videoWidth)return;
+
+ if(fit==="stretch"){
+  ctx.drawImage(videoEl,0,0,w,h);
+  return;
+ }
+
+ const scale=fit==="contain"
+  ?Math.min(w/videoEl.videoWidth,h/videoEl.videoHeight)
+  :Math.max(w/videoEl.videoWidth,h/videoEl.videoHeight);
+
+ const dw=videoEl.videoWidth*scale;
+ const dh=videoEl.videoHeight*scale;
+
+ ctx.drawImage(videoEl,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+
+function getCurrentVerseIndex(elapsed,duration){
+ if(!verses.length)return 0;
+
+ const slice=duration/verses.length;
+
+ return Math.min(
+  verses.length-1,
+  Math.floor(Math.max(0,elapsed)/Math.max(.001,slice))
+ );
+}
+
+function wrapText(text,maxWidth,font){
+ ctx.font=font;
+
+ const words=String(text).trim().split(/\s+/).filter(Boolean);
+ const lines=[];
+ let line="";
+
+ for(const word of words){
+  const test=line?line+" "+word:word;
+
+  if(ctx.measureText(test).width<=maxWidth||!line){
+   line=test;
+  }else{
+   lines.push(line);
+   line=word;
+  }
+ }
+
+ if(line)lines.push(line);
+
+ return lines;
+}
+
+function fitVerse(text,ref,availableWidth,availableHeight,baseSize,lineSpacing,refSize){
+ let size=baseSize;
+ let lines=[];
+ let lineHeight=0;
+ let refHeight=ref?refSize*1.6:0;
+
+ const weight=$("fontWeight").value;
+ const family=$("fontFamily").value;
+
+ while(size>=18){
+  const font=`${weight} ${size}px "${family}"`;
+
+  lines=wrapText(text,availableWidth,font);
+  lineHeight=size*lineSpacing;
+
+  const total=lines.length*lineHeight+(ref?refHeight+size*.7:0);
+
+  if(total<=availableHeight)break;
+
+  size-=2;
+ }
+
+ if(size<18){
+  size=18;
+  lines=wrapText(text,availableWidth,`${weight} ${size}px "${family}"`);
+  lineHeight=size*lineSpacing;
+ }
+
+ return {size,lines,lineHeight,refHeight};
+}
+
+function drawAnimatedText(text,lines,x,y,align,fitted,elapsed,animation){
+ const words=String(text).trim().split(/\s+/).filter(Boolean);
+
+ const duration=Math.max(.1,Number($("animationDuration").value)||3);
+
+ const fadeIn=clamp(Number($("fadeIn").value)||0,0,5);
+ const fadeOut=clamp(Number($("fadeOut").value)||0,0,5);
+
+ let alpha=1;
+
+ if(animation==="fade"){
+  if(fadeIn>0)alpha=Math.min(alpha,elapsed/fadeIn);
+
+  if(fadeOut>0){
+   alpha=Math.min(alpha,Math.max(0,(duration-elapsed)/fadeOut));
+  }
+ }
+
+ alpha=clamp(alpha,0,1);
+
+ ctx.globalAlpha=alpha;
+ ctx.textAlign=align;
+ ctx.textBaseline="middle";
+
+ const family=$("fontFamily").value;
+ const weight=$("fontWeight").value;
+
+ const effectiveFont=`${weight} ${fitted.size}px "${family}"`;
+
+ ctx.font=effectiveFont;
+ ctx.fillStyle=$("textColor").value;
+
+ ctx.shadowColor=$("textShadow").checked
+  ?`rgba(0,0,0,${Number($("shadowStrength").value)/100})`
+  :"transparent";
+
+ ctx.shadowBlur=$("textShadow").checked?Math.max(4,fitted.size*.18):0;
+ ctx.shadowOffsetX=0;
+ ctx.shadowOffsetY=3;
+
+ const lineHeight=fitted.lineHeight;
+ const totalHeight=lines.length*lineHeight;
+ const maxWidth=canvas.width*(1-2*Number($("textPadding").value)/100);
+
+ if(animation==="word"){
+  const progress=clamp(elapsed/duration,0,1);
+  const revealCount=Math.ceil(progress*words.length);
+  const visible=words.slice(0,revealCount);
+
+  const revealedLines=wrapText(visible.join(" "),maxWidth,effectiveFont);
+
+  revealedLines.forEach((line,i)=>{
+   ctx.fillText(line,x,y-totalHeight/2+i*lineHeight,maxWidth);
+  });
+
+ }else if(animation==="line"){
+  const progress=clamp(elapsed/duration,0,1);
+  const revealCount=Math.ceil(progress*lines.length);
+
+  lines.slice(0,revealCount).forEach((line,i)=>{
+   ctx.fillText(line,x,y-totalHeight/2+i*lineHeight,maxWidth);
+  });
+
+ }else{
+  lines.forEach((line,i)=>{
+   ctx.fillText(line,x,y-totalHeight/2+i*lineHeight,maxWidth);
+  });
+ }
+
+ ctx.shadowColor="transparent";
+ ctx.shadowBlur=0;
+ ctx.shadowOffsetX=0;
+ ctx.shadowOffsetY=0;
+ ctx.globalAlpha=1;
+}
+
+function drawLogo(){
+ if(!$("showLogo").checked||!logoImage)return;
+
+ const w=canvas.width;
+ const h=canvas.height;
+
+ const targetW=w*Number($("logoSize").value)/100;
+ const ratio=logoImage.naturalHeight/logoImage.naturalWidth;
+ const targetH=targetW*ratio;
+
+ const margin=Math.min(w,h)*.045;
+ const pos=$("logoPosition").value;
+
+ let x=margin;
+ let y=margin;
+
+ if(pos==="top-right"){x=w-margin-targetW;y=margin;}
+ if(pos==="bottom-left"){x=margin;y=h-margin-targetH;}
+ if(pos==="bottom-right"){x=w-margin-targetW;y=h-margin-targetH;}
+ if(pos==="custom"){
+  x=w*Number($("logoX").value)/100-targetW/2;
+  y=h*Number($("logoY").value)/100-targetH/2;
+ }
+
+ ctx.save();
+ ctx.globalAlpha=Number($("logoOpacity").value)/100;
+ ctx.drawImage(
+  logoImage,
+  clamp(x,0,w-targetW),
+  clamp(y,0,h-targetH),
+  targetW,
+  Math.min(targetH,h)
+ );
+ ctx.restore();
+}
+
+
+function drawMainOverlay(elapsed, duration) {
+    if (!verses.length) return;
+
+    const verseDuration = duration / verses.length;
+    const index = getCurrentVerseIndex(elapsed, duration);
+    const verse = verses[index] || verses[0];
+
+    // Time elapsed within the CURRENT verse, not the entire audio.
+    const verseElapsed = Math.max(0, elapsed - index * verseDuration);
+
+    const text = getVerseText(verse);
+    const ref = getVerseReference(verse);
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const padding = w * Number($("textPadding").value) / 100;
+    const maxWidth = w - padding * 2;
+
+    const baseSize = Number($("fontSize").value) || 58;
+    const refSize = Number($("referenceSize").value) || 30;
+    const spacing = Number($("lineSpacing").value) || 1.35;
+
+    const fitted = fitVerse(
+        text,
+        ref,
+        maxWidth,
+        h * 0.62,
+        baseSize,
+        spacing,
+        refSize
+    );
+
+    const refHeight = ref ? refSize * 1.7 : 0;
+
+    const groupHeight =
+        fitted.lines.length * fitted.lineHeight +
+        (ref ? refHeight + fitted.size * 0.7 : 0);
+
+    let centerY = h / 2;
+
+    if ($("textPosition").value === "top") {
+        centerY = h * 0.28 + groupHeight / 2;
+    }
+
+    if ($("textPosition").value === "bottom") {
+        centerY = h * 0.72 - groupHeight / 2;
+    }
+
+    const align = $("textAlign").value;
+    const x = align === "left" ? padding :
+              align === "right" ? w - padding :
+              w / 2;
+
+    const animation = $("textAnimation").value;
+
+    drawAnimatedText(
+        text,
+        fitted.lines,
+        x,
+        centerY,
+        align,
+        fitted,
+        verseElapsed,
+        animation
+    );
+
+    // Keep the verse reference visible throughout the animation.
+    if (ref) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.font = `700 ${refSize}px Arial`;
+        ctx.fillStyle = $("referenceColor").value;
+        ctx.textAlign = align;
+        ctx.textBaseline = "middle";
+
+        const refY = centerY + groupHeight / 2 - refHeight / 2;
+
+        ctx.shadowColor = $("textShadow").checked
+            ? "rgba(0,0,0,.7)"
+            : "transparent";
+
+        ctx.shadowBlur = 8;
+        ctx.fillText(ref, x, refY, maxWidth);
+        ctx.restore();
+    }
+}
+function drawTransitionOverlay(elapsed,duration){
+ if(!$("useTransitions").checked)return;
+
+ const t=Number($("transitionDuration").value)||.6;
+
+ const fadeIn=Math.min(1,elapsed/Math.max(.01,t/2));
+ const fadeOut=Math.min(1,Math.max(0,duration-elapsed)/Math.max(.01,t/2));
+
+ const alpha=1-Math.min(fadeIn,fadeOut);
+
+ if(alpha>0){
+  ctx.fillStyle=`rgba(0,0,0,${alpha})`;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+ }
+}
+
+function drawFrame(){
+ const w=canvas.width;
+ const h=canvas.height;
+
+ ctx.fillStyle="#14251F";
+ ctx.fillRect(0,0,w,h);
+
+ if(activeSegment==="intro"){
+  drawFittedVideo(introVideo,$("introFit").value);
+  drawTransitionOverlay(segmentElapsed,introVideo.duration||1);
+  return;
+ }
+
+ if(activeSegment==="outro"){
+  drawFittedVideo(outroVideo,$("outroFit").value);
+  drawTransitionOverlay(segmentElapsed,outroVideo.duration||1);
+  return;
+ }
+
+ drawFittedVideo(backgroundVideo,$("backgroundFit").value);
+
+ const gradient=ctx.createLinearGradient(0,0,0,h);
+ gradient.addColorStop(0,"rgba(0,0,0,.15)");
+ gradient.addColorStop(.5,"rgba(0,0,0,.22)");
+ gradient.addColorStop(1,"rgba(0,0,0,.48)");
+
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,w,h);
+
+ let elapsed=0;
+ let duration=Number(audioElement.duration)||10;
+
+ if(isPreviewing||isExporting){
+  elapsed=segmentElapsed;
+ }else{
+  duration=Number(audioElement.duration)||10;
+  elapsed=previewOffset;
+ }
+
+ drawMainOverlay(elapsed,duration);
+ drawLogo();
+}
+
+/* =========================================
+   LIVE PREVIEW
+========================================= */
+
+async function togglePreview(){
+ if(isPreviewing){
+  stopPreview();
+  return;
+ }
+
+ if(isExporting)return;
+
+ if(!verses.length){
+  message("Select Bible verses first.",true);
+  return;
+ }
+
+ if(!backgroundVideo.src){
+  message("Select or upload a background video first.",true);
+  return;
+ }
+
+ if(!audioFile){
+  message("Upload a voice recording first.",true);
+  return;
+ }
+
+ try{
+  ensureAudioGraph();
+  await audioContext.resume();
+
+isPreviewing = true;
+activeSegment = "main";
+previewOffset = 0;
+segmentElapsed = 0;
+
+  audioElement.currentTime=0;
+  backgroundVideo.currentTime=0;
+
+  backgroundVideo.loop=$("loopBackground").checked;
+
+  await backgroundVideo.play();
+  await audioElement.play();
+
+  $("previewPlayButton").textContent="Ⅱ";
+
+  startFrameLoop();
+
+  audioElement.onended = () => {
+    if (isPreviewing) {
+        stopPreview();
+        $("previewTime").textContent = "Preview complete";
+    }
+};
+
+ }catch(error){
+  stopPreview();
+  message("Preview error: "+error.message,true);
+ }
+}
+
+function startFrameLoop(){
+ if(animationFrame)cancelAnimationFrame(animationFrame);
+
+ const tick=()=>{
+  if(!isPreviewing&&!isExporting)return;
+
+  if(activeSegment==="main"){
+   segmentElapsed=audioElement.currentTime;
+  }
+
+  if(isPreviewing){
+   previewOffset=audioElement.currentTime;
+   $("previewTime").textContent=
+    formatTime(audioElement.currentTime)+" / "+formatTime(audioElement.duration);
+  }
+
+  if(isExporting){
+   globalElapsed=(performance.now()-sequenceStart)/1000;
+  }
+
+  drawFrame();
+
+  animationFrame=requestAnimationFrame(tick);
+ };
+
+ animationFrame=requestAnimationFrame(tick);
+}
+
+function stopFrameLoop(){
+ if(animationFrame){
+  cancelAnimationFrame(animationFrame);
+  animationFrame=null;
+ }
+}
+
+
+function stopPreview() {
+    isPreviewing = false;
+
+    // Invalidate any previous preview operation.
+    activeRunToken++;
+
+    audioElement.pause();
+    backgroundVideo.pause();
+
+    if (backgroundVideo.src) {
+        backgroundVideo.currentTime = 0;
+    }
+
+    if (audioFile) {
+        audioElement.currentTime = 0;
+    }
+
+    disconnectClipAudio();
+    stopFrameLoop();
+
+    activeSegment = "idle";
+    segmentElapsed = 0;
+    previewOffset = 0;
+
+    $("previewPlayButton").textContent = "▶";
+
+    drawFrame();
+}
+
+/* =========================================
+   VIDEO EXPORT
+========================================= */
+
+function supportedMimeType(){
+ if(!window.MediaRecorder)return "";
+
+ const types=[
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm"
+ ];
+
+ return types.find(type=>MediaRecorder.isTypeSupported(type))||"";
+}
+
+function getSequenceDurations(){
+ const introOn=$("enableIntro").checked&&!!introVideo.src;
+ const outroOn=$("enableOutro").checked&&!!outroVideo.src;
+
+ const introDuration=introOn?introVideo.duration||0:0;
+ const mainDuration=audioElement.duration||0;
+ const outroDuration=outroOn?outroVideo.duration||0:0;
+
+ if(introOn&&introDuration<=0)throw new Error("Intro duration is unavailable.");
+ if(outroOn&&outroDuration<=0)throw new Error("Outro duration is unavailable.");
+ if(mainDuration<=0)throw new Error("Voice recording duration is unavailable.");
+
+ return {
+  introOn,
+  outroOn,
+  introDuration,
+  mainDuration,
+  outroDuration,
+  total:introDuration+mainDuration+outroDuration
+ };
+}
+
+function resetMediaForRun(){
+ [introVideo,backgroundVideo,outroVideo,audioElement].forEach(el=>{
+  try{el.pause();}catch(e){}
+ });
+
+ introVideo.currentTime=0;
+ backgroundVideo.currentTime=0;
+ outroVideo.currentTime=0;
+ audioElement.currentTime=0;
+}
+
+function connectClipAudio(videoEl,enabled){
+ if(!enabled)return;
+
+ const capture=videoEl.captureStream||videoEl.mozCaptureStream;
+
+ if(!capture){
+  throw new Error("This browser cannot capture intro/outro audio.");
+ }
+
+ const stream=capture.call(videoEl);
+ const tracks=stream.getAudioTracks();
+
+ if(!tracks.length)return;
+
+ const source=audioContext.createMediaStreamSource(new MediaStream(tracks));
+ const gain=audioContext.createGain();
+
+ source.connect(gain);
+ gain.connect(audioContext.destination);
+ gain.connect(audioDestination);
+
+ currentVideoAudioNodes.push({source,gain,stream});
+}
+
+function disconnectClipAudio(){
+ currentVideoAudioNodes.forEach(item=>{
+  try{
+   item.source.disconnect();
+   item.gain.disconnect();
+   item.stream.getTracks().forEach(t=>t.stop());
+  }catch(e){}
+ });
+
+ currentVideoAudioNodes=[];
+}
+
+async function playVideoSegment(which,duration,runToken){
+ const el=which==="intro"?introVideo:outroVideo;
+
+ activeSegment=which;
+ segmentElapsed=0;
+
+ el.currentTime=0;
+ el.loop=false;
+
+ connectClipAudio(el,$(which+"Audio").checked);
+
+ await el.play();
+
+ while(el.currentTime<duration&&!el.ended){
+  if(runToken!==activeRunToken){
+   throw new Error("Rendering cancelled.");
+  }
+
+  segmentElapsed=el.currentTime;
+
+  await new Promise(r=>setTimeout(r,40));
+ }
+
+ el.pause();
+ segmentElapsed=duration;
+
+ disconnectClipAudio();
+}
+
+async function playMainSegment(duration,runToken){
+ activeSegment="main";
+ segmentElapsed=0;
+
+ backgroundVideo.currentTime=0;
+ backgroundVideo.loop=$("loopBackground").checked&&backgroundVideo.duration<duration;
+
+ audioElement.currentTime=0;
+
+ await backgroundVideo.play();
+ await audioElement.play();
+
+ while(!audioElement.ended&&audioElement.currentTime<duration){
+  if(runToken!==activeRunToken){
+   throw new Error("Rendering cancelled.");
+  }
+
+  segmentElapsed=audioElement.currentTime;
+
+  await new Promise(r=>setTimeout(r,35));
+ }
+
+ backgroundVideo.pause();
+ backgroundVideo.loop=false;
+ segmentElapsed=duration;
+}
+
+async function runSequence(){
+ const runToken=++activeRunToken;
+ const d=getSequenceDurations();
+
+ totalTimelineDuration=d.total;
+ globalElapsed=0;
+ sequenceStart=performance.now();
+
+ resetMediaForRun();
+
+ if(audioContext&&audioContext.state==="suspended"){
+  await audioContext.resume();
+ }
+
+ if(d.introOn){
+  await playVideoSegment("intro",d.introDuration,runToken);
+ }
+
+ await playMainSegment(d.mainDuration,runToken);
+
+ if(d.outroOn){
+  await playVideoSegment("outro",d.outroDuration,runToken);
+ }
+
+ activeSegment="idle";
+ segmentElapsed=0;
+
+ return d;
+}
+
+async function startGeneration(){
+ if(isExporting)return;
+
+ let canvasStream=null;
+ let combinedStream=null;
+
+ const chunks=[];
+
+ try{
+  if(!audioFile||!verses.length||!backgroundVideo.src){
+   throw new Error("Please select verses, audio and a background video.");
+  }
+
+  if(!canvas.captureStream||!window.MediaRecorder){
+   throw new Error("Your browser does not support video recording.");
+  }
+
+  const mimeType=supportedMimeType();
+
+  if(!mimeType){
+   throw new Error("No compatible WebM recording format found.");
+  }
+
+  if($("enableIntro").checked&&!introVideo.src){
+   throw new Error("Intro is enabled but no intro video is uploaded.");
+  }
+
+  if($("enableOutro").checked&&!outroVideo.src){
+   throw new Error("Outro is enabled but no outro video is uploaded.");
+  }
+
+  stopPreview();
+audioElement.onended = null;
+
+  ensureAudioGraph();
+  updateVoiceVolume();
+
+  await audioContext.resume();
+
+  const durations=getSequenceDurations();
+
+  isExporting=true;
+
+  $("generateButton").disabled=true;
+  $("generateButton").textContent="Rendering video...";
+  $("downloadButton").disabled=true;
+
+  if(lastExportURL){
+   URL.revokeObjectURL(lastExportURL);
+   lastExportURL=null;
+  }
+
+  lastExportBlob=null;
+
+  setProgress("Preparing video","Preparing Canvas and audio streams...",0);
+
+  resetMediaForRun();
+
+  canvasStream=canvas.captureStream(30);
+
+  combinedStream=new MediaStream([
+   ...canvasStream.getVideoTracks(),
+   ...audioDestination.stream.getAudioTracks()
+  ]);
+
+  recorder=new MediaRecorder(combinedStream,{
+   mimeType,
+   videoBitsPerSecond:6000000,
+   audioBitsPerSecond:192000
+  });
+
+  const finished=new Promise((resolve,reject)=>{
+   recorder.ondataavailable=e=>{
+    if(e.data&&e.data.size)chunks.push(e.data);
+   };
+
+   recorder.onerror=e=>{
+    reject(e.error||new Error("MediaRecorder error."));
+   };
+
+   recorder.onstop=()=>{
+    resolve(new Blob(chunks,{type:mimeType}));
+   };
+  });
+
+  recorder.start(1000);
+
+  startFrameLoop();
+
+  const progressTimer=setInterval(()=>{
+   if(!isExporting){
+    clearInterval(progressTimer);
+    return;
+   }
+
+   const elapsed=globalElapsed;
+
+   let label="Rendering devotional";
+
+   if(activeSegment==="intro")label="Rendering intro";
+   if(activeSegment==="outro")label="Rendering outro";
+
+   const percent=durations.total
+    ?Math.min(99,elapsed/durations.total*100)
+    :0;
+
+   setProgress(
+    label,
+    formatTime(elapsed)+" of "+formatTime(durations.total)+" · Keep this tab open.",
+    percent
+   );
+  },250);
+
+  const result=await runSequence();
+
+  clearInterval(progressTimer);
+
+  setProgress("Finalising export","Creating WebM file...",99);
+
+  stopFrameLoop();
+
+  if(recorder.state!=="inactive")recorder.stop();
+
+  const blob=await finished;
+
+  if(!blob||blob.size===0){
+   throw new Error("The browser produced an empty recording.");
+  }
+
+  lastExportBlob=blob;
+  lastExportURL=URL.createObjectURL(blob);
+
+  $("downloadButton").disabled=false;
+
+  const filename="daily-word-"+new Date().toISOString().slice(0,10)+".webm";
+
+  triggerDownload(lastExportURL,filename);
+
+  setProgress(
+   "Download ready",
+   "Export successful · "+formatTime(result.total)+" · "+(blob.size/1024/1024).toFixed(1)+" MB",
+   100
+  );
+
+  $("generateButton").textContent="Generate Again";
+
+  message("Your devotional video was successfully generated.");
+
+ }catch(error){
+  console.error(error);
+
+  if(recorder&&recorder.state!=="inactive"){
+   try{recorder.stop();}catch(e){}
+  }
+
+  message("Video generation failed: "+error.message,true);
+
+  $("progressSection").hidden=false;
+  $("progressLabel").textContent="Export failed";
+  $("progressStatus").textContent=error.message;
+
+ }finally{
+  isExporting=false;
+
+  stopFrameLoop();
+  disconnectClipAudio();
+
+  if(combinedStream)combinedStream.getTracks().forEach(t=>t.stop());
+  if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());
+
+  resetMediaForRun();
+
+  activeSegment="idle";
+  segmentElapsed=0;
+
+  drawFrame();
+
+  $("generateButton").disabled=!canGenerate();
+  $("generateButton").textContent="Generate Video";
+
+  recorder=null;
+ }
+}
+
+function canGenerate(){
+ return !!(
+  verses.length>0&&
+  audioFile&&
+  Number.isFinite(audioElement.duration)&&
+  audioElement.duration>0&&
+  backgroundVideo.src&&
+  backgroundVideo.readyState>=2&&
+  backgroundVideo.videoWidth>0
+ );
+}
+
+function updateGenerateButton(){
+ $("generateButton").disabled=!canGenerate()||isExporting;
+}
+
+function triggerDownload(url,filename){
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+}
+
+function downloadVideo(){
+ if(!lastExportBlob||!lastExportURL){
+  message("Generate the video successfully before downloading.",true);
+  return;
+ }
+
+ triggerDownload(
+  lastExportURL,
+  "daily-word-"+new Date().toISOString().slice(0,10)+".webm"
+ );
+}
+
+/* =========================================
+   EVENTS AND INITIALISATION
+========================================= */
+
+backgroundVideo.addEventListener("loadeddata",()=>{
+ drawFrame();
+ updateGenerateButton();
+});
+
+backgroundVideo.addEventListener("canplay",()=>{
+ drawFrame();
+ updateGenerateButton();
+});
+
+$("textPosition").addEventListener("change",()=>{
+ $("positionSummary").textContent=$("textPosition").value;
+ drawFrame();
+});
+
+$("backgroundFit").addEventListener("change",drawFrame);
+$("introFit").addEventListener("change",drawFrame);
+$("outroFit").addEventListener("change",drawFrame);
+
+function goBack(){
+ window.location.href="bible.html";
+}
+
+async function initialise(){
+ loadVerses();
+ loadTemplate();
+ restoreSettings();
+ updateSettingLabels();
+
+ try{
+  await openMediaDatabase();
+  await restoreAssets();
+ }catch(error){
+  console.error(error);
+  message("Media storage could not be opened: "+error.message,true);
+ }
+
+ await initialiseAudio();
+
+ updateVoiceVolume();
+ updateGenerateButton();
+ drawFrame();
+
+ if(!verses.length){
+  message("No Bible verses were found. Return to Bible Explorer and select verses.",true);
+ }else if(!audioFile){
+  message("Upload a voice recording to continue.",true);
+ }else{
+  message("Generate Studio is ready. Adjust your text and preview your video.");
+ }
+}
+
+window.addEventListener("beforeunload",()=>{
+ stopFrameLoop();
+
+ [
+  audioURL,
+  backgroundURL,
+  introURL,
+  outroURL,
+  logoURL,
+  lastExportURL
+ ].forEach(url=>{
+  if(url)URL.revokeObjectURL(url);
+ });
+
+ if(mediaDB)mediaDB.close();
+
+ if(audioContext&&audioContext.state!=="closed"){
+  audioContext.close().catch(()=>{});
+ }
+});
+
+initialise();
+
+</script>
+</body>
+</html>
