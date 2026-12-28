@@ -122,6 +122,14 @@ main{padding:22px 16px}
 
  <div class="audio-card">
   <div class="field">
+
+<div class="field">
+    <label for="audioLibrary">Choose narration from library</label>
+    <select id="audioLibrary">
+        <option value="">Loading audio recordings...</option>
+    </select>
+</div>
+
    <label for="audioFileInput">Upload voice recording</label>
    <input id="audioFileInput" type="file" accept="audio/*">
    <p class="hint">Your uploaded recording is saved in this browser and restored when you return.</p>
@@ -355,6 +363,14 @@ main{padding:22px 16px}
  <div class="settings-card">
   <div class="panel-title">INTRO VIDEO</div>
   <div class="field">
+
+<div class="field">
+    <label for="introLibrary">Choose intro from library</label>
+    <select id="introLibrary">
+        <option value="">Loading intro videos...</option>
+    </select>
+</div>
+
    <label for="introFile">Upload intro video</label>
    <input id="introFile" type="file" accept="video/*">
   </div>
@@ -376,6 +392,15 @@ main{padding:22px 16px}
   <div class="summary-divider"></div>
   <div class="panel-title">OUTRO VIDEO</div>
   <div class="field">
+
+<div class="field">
+    <label for="outroLibrary">Choose outro from library</label>
+    <select id="outroLibrary">
+        <option value="">Loading outro videos...</option>
+    </select>
+</div>
+
+
    <label for="outroFile">Upload outro video</label>
    <input id="outroFile" type="file" accept="video/*">
   </div>
@@ -413,6 +438,15 @@ main{padding:22px 16px}
  <div class="settings-card">
   <div class="panel-title">BACKGROUND VIDEO</div>
   <div class="field">
+
+<div class="field">
+    <label for="backgroundLibrary">Choose background from library</label>
+    <select id="backgroundLibrary">
+        <option value="">Loading background videos...</option>
+    </select>
+</div>
+
+
    <label for="backgroundFile">Upload background video</label>
    <input id="backgroundFile" type="file" accept="video/*">
    <p class="hint">Your uploaded background is saved in this browser.</p>
@@ -2126,6 +2160,254 @@ function downloadVideo(){
  );
 }
 
+
+
+/* =========================================
+   GITHUB ASSET LIBRARY
+========================================= */
+
+const GITHUB_OWNER = "versusarena7-sys";
+const GITHUB_REPO = "Steps_in_the_light";
+const GITHUB_BRANCH = "main";
+
+const ASSET_FOLDERS = {
+    background: "assets/BG_Video",
+    intro: "assets/IN_Video",
+    outro: "assets/OUT_Video",
+    audio: "assets/IN_Audio"
+};
+
+async function fetchGitHubAssets(folder) {
+
+    const apiURL =
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${folder}?ref=${GITHUB_BRANCH}`;
+
+    const response = await fetch(apiURL);
+
+    if (!response.ok) {
+        throw new Error(
+            `Could not load ${folder}. HTTP ${response.status}`
+        );
+    }
+
+    const files = await response.json();
+
+    if (!Array.isArray(files)) {
+        throw new Error("Invalid GitHub folder response.");
+    }
+
+    return files.filter(file => {
+        if (file.type !== "file") return false;
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        const videoExtensions = [
+            "mp4", "webm", "mov", "m4v"
+        ];
+
+        const audioExtensions = [
+            "mp3", "wav", "ogg", "m4a", "aac", "webm"
+        ];
+
+        return folder.includes("IN_Audio")
+            ? audioExtensions.includes(extension)
+            : videoExtensions.includes(extension);
+
+    }).map(file => ({
+        name: file.name,
+        url: file.download_url
+    }));
+}
+
+async function populateAssetDropdown(type, selectId) {
+
+    const select = document.getElementById(selectId);
+
+    select.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select from library...";
+    select.appendChild(placeholder);
+
+    try {
+
+        const files = await fetchGitHubAssets(
+            ASSET_FOLDERS[type]
+        );
+
+        if (!files.length) {
+            placeholder.textContent = "No assets found";
+            return;
+        }
+
+        files.forEach(file => {
+
+            const option = document.createElement("option");
+
+            option.value = file.url;
+            option.textContent = file.name;
+
+            select.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        placeholder.textContent = "Library unavailable";
+
+        message(
+            `Could not load ${type} library: ${error.message}`,
+            true
+        );
+    }
+}
+
+/* =========================================
+   SELECT ASSET FROM GITHUB LIBRARY
+========================================= */
+
+async function loadLibraryAsset(type, url, filename) {
+
+    if (!url) return;
+
+    try {
+
+        message(`Loading ${filename}...`);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Could not download selected asset.");
+        }
+
+        const blob = await response.blob();
+
+        if (type === "background") {
+            await applyBackgroundVideo(blob, false);
+        }
+
+        if (type === "intro") {
+            await applyVideoAsset("intro", blob, false);
+            $("enableIntro").checked = true;
+        }
+
+        if (type === "outro") {
+            await applyVideoAsset("outro", blob, false);
+            $("enableOutro").checked = true;
+        }
+
+        if (type === "audio") {
+            setAudioFile(blob);
+        }
+
+        message(`${filename} loaded successfully.`);
+
+        saveSettings();
+        updateGenerateButton();
+        drawFrame();
+
+    } catch (error) {
+
+        console.error(error);
+
+        message(
+            `Could not load ${filename}: ${error.message}`,
+            true
+        );
+    }
+}
+
+/* =========================================
+   DROPDOWN EVENTS
+========================================= */
+
+$("backgroundLibrary").addEventListener("change", function () {
+
+    const option = this.options[this.selectedIndex];
+
+    if (!this.value) return;
+
+    loadLibraryAsset(
+        "background",
+        this.value,
+        option.textContent
+    );
+});
+
+$("introLibrary").addEventListener("change", function () {
+
+    const option = this.options[this.selectedIndex];
+
+    if (!this.value) return;
+
+    loadLibraryAsset(
+        "intro",
+        this.value,
+        option.textContent
+    );
+});
+
+$("outroLibrary").addEventListener("change", function () {
+
+    const option = this.options[this.selectedIndex];
+
+    if (!this.value) return;
+
+    loadLibraryAsset(
+        "outro",
+        this.value,
+        option.textContent
+    );
+});
+
+$("audioLibrary").addEventListener("change", function () {
+
+    const option = this.options[this.selectedIndex];
+
+    if (!this.value) return;
+
+    loadLibraryAsset(
+        "audio",
+        this.value,
+        option.textContent
+    );
+});
+
+/* =========================================
+   LOAD ALL LIBRARIES
+========================================= */
+
+async function initialiseAssetLibraries() {
+
+    await Promise.all([
+        populateAssetDropdown(
+            "background",
+            "backgroundLibrary"
+        ),
+
+        populateAssetDropdown(
+            "intro",
+            "introLibrary"
+        ),
+
+        populateAssetDropdown(
+            "outro",
+            "outroLibrary"
+        ),
+
+        populateAssetDropdown(
+            "audio",
+            "audioLibrary"
+        )
+    ]);
+
+}
+
+
+
 /* =========================================
    EVENTS AND INITIALISATION
 ========================================= */
@@ -2154,6 +2436,7 @@ function goBack(){
 }
 
 async function initialise(){
+await initialiseAssetLibraries();
  loadVerses();
  loadTemplate();
  restoreSettings();
